@@ -1,0 +1,7 @@
+{
+  "from": "ParkNudge <no-reply@example.com>",
+  "to": "fadadupranav@gmail.com",
+  "subject": "Payment received for GJ11CE6561",
+  "html": "<!doctype html><body style=\"margin:0;background:#eef1f5;padding:24px;font-family:Arial,sans-serif;color:#0b1626\">\n<table role=\"presentation\" width=\"100%\" style=\"max-width:520px;margin:auto;background:#fff;border-radius:14px;overflow:hidden\" cellspacing=\"0\">\n<tr><td style=\"background:#0b1626;color:#c6ff2e;padding:18px 28px;font-size:18px;font-weight:bold\">ParkNudge</td></tr>\n<tr><td style=\"padding:28px\"><h1 style=\"font-size:20px;margin:0 0 12px\">Payment received for GJ11CE6561</h1>\n<p style=\"font-size:15px;line-height:1.55;white-space:pre-line;margin:0 0 20px\">We received ₹430.70. Your subscription is active until 29 Dec 2027. Your QR code is ready and your card will be couriered to your registered address.</p>\n<a href=\"http://localhost:5173/app/vehicles/1\" style=\"display:inline-block;background:#c6ff2e;color:#0b1626;font-weight:bold;padding:12px 20px;border-radius:9px;text-decoration:none\">Open dashboard</a>\n</td></tr></table></body>",
+  "text": "We received ₹430.70. Your subscription is active until 29 Dec 2027. Your QR code is ready and your card will be couriered to your registered address.\n\nOpen dashboard: http://localhost:5173/app/vehicles/1"
+}
