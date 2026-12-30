@@ -1,17 +1,22 @@
 import { z } from 'zod';
 import { COURIER_STATUSES, ROLE_PERMISSIONS } from '../config/constants.js';
-import { address, confirmation, email, emptyToNull, mobile, newPassword, passwordsMatch, personName, registration, str, vehicleFields } from './common.js';
+import { address, confirmation, email, emptyToNull, location, mobile, newPassword, passwordsMatch, personName, registration, str, vehicleFields } from './common.js';
 
 const profile = { full_name: personName('Full name', 120), mobile, alt_mobile: emptyToNull(mobile), ...address };
 const differentMobiles = [(v) => !v.alt_mobile || v.alt_mobile !== v.mobile, { path: ['alt_mobile'], message: 'Use a different alternate number' }];
 const secret = z.string().regex(/^[\w-]{20,100}$/, 'This link is not valid');
 
-export const register = z.object({ ...profile, email, password: newPassword, confirm_password: confirmation }).refine(...differentMobiles).refine(...passwordsMatch('password'));
+const newAccount = z.object({ ...profile, ...location, email, password: newPassword, confirm_password: confirmation }).omit({ state: true, city: true });
+const accountRules = (schema) => schema.refine(...differentMobiles).refine(...passwordsMatch('password', 'Password and Confirm Password do not match.'));
+const otpToken = z.string({ error: 'Verify your email address first' }).regex(/^[\w-]{20,100}$/, 'Verify your email address first');
+export const registerOtp = accountRules(newAccount);
+export const register = accountRules(newAccount.extend({ verification_token: otpToken }));
+export const otpEmail = z.object({ email });
+export const otpCheck = z.object({ email, otp: z.string({ error: 'Enter the OTP' }).trim().regex(/^\d{6}$/, 'Enter the 6-digit OTP') });
 export const updateProfile = z.object(profile).refine(...differentMobiles);
 export const login = z.object({ identifier: str('Email or mobile number', 3, 190), password: z.string({ error: 'Password is required' }).min(1, 'Password is required').max(200) });
 export const adminLogin = z.object({ email, password: z.string({ error: 'Password is required' }).min(1, 'Password is required').max(200) });
-export const forgot = z.object({ email });
-export const reset = z.object({ token: secret, password: newPassword, confirm_password: confirmation }).refine(...passwordsMatch('password'));
+export const reset = z.object({ token: otpToken, password: newPassword, confirm_password: confirmation }).refine(...passwordsMatch('password', 'New Password and Confirm Password do not match.'));
 export const verifyEmail = z.object({ token: secret });
 export const changePassword = z.object({ current_password: z.string({ error: 'Enter your current password' }).min(1, 'Enter your current password').max(200), new_password: newPassword, confirm_password: confirmation }).refine(...passwordsMatch('new_password'));
 export const preferences = z.object({

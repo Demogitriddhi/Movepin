@@ -41,5 +41,5 @@ export function useForm(initial, { rules = {}, submit }) {
       setBusy(false);
     }
   };
-  return { values, set, setValues, field, errors, message, busy, onSubmit };
+  return { values, set, setValues, field, errors, message, setMessage, busy, onSubmit };
 }

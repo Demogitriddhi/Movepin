@@ -37,6 +37,7 @@ const schema = z.object({
   SMTP_SECURE: bool,
   SMTP_USER: text,
   SMTP_PASSWORD: text,
+  SMTP_FROM_EMAIL: text,
   MAIL_FROM: z.string().default('ParkNudge <no-reply@example.com>'),
   SMS_PROVIDER: z.enum(['none', 'msg91', 'twilio']).default('none'),
   MSG91_AUTH_KEY: text,

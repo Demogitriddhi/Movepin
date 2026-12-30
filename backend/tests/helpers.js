@@ -96,19 +96,41 @@ export async function boot(name) {
     };
   }
 
+  const place = await db.one("SELECT s.id AS state_id, c.id AS city_id FROM cities c JOIN states s ON s.id = c.state_id WHERE s.name = 'Maharashtra' AND c.name = 'Pune'");
   let seq = 0;
   const person = (over = {}) => {
     seq += 1;
     return {
       full_name: `Asha Verma ${'ABCDEFGHIJ'[seq % 10]}`, email: `owner${seq}@example.com`, mobile: `98${String(70000000 + seq)}`, alt_mobile: '',
-      address_line: `Flat ${seq}, Lotus Residency, MG Road`, city: 'Pune', state: 'Maharashtra', pincode: '411001', password: 'Correct-horse-9', confirm_password: over.password ?? 'Correct-horse-9', ...over,
+      address_line: `Flat ${seq}, Lotus Residency, MG Road`, city: 'Pune', state: 'Maharashtra', ...place, pincode: '411001', password: 'Correct-horse-9', confirm_password: over.password ?? 'Correct-horse-9', ...over,
     };
+  };
+  /** The newest OTP emailed to an address. */
+  const otpFor = async (to) => {
+    const dir = path.join(storage, 'outbox');
+    for (const f of (await fs.readdir(dir)).sort().reverse()) {
+      const mail = JSON.parse(await fs.readFile(path.join(dir, f), 'utf8'));
+      const code = mail.to === to && /OTP: (\d{6})/.exec(mail.text)?.[1];
+      if (code) return code;
+    }
+    throw new Error(`no OTP for ${to}`);
+  };
+  /** The whole registration: request an OTP, verify it, create the account. */
+  const register = async (details, c = client()) => {
+    const asked = await c.post('/auth/register/request-otp', details);
+    if (asked.status !== 200) return asked;
+    const email = details.email.trim().toLowerCase();
+    const checked = await c.post('/auth/register/verify-otp', { email, otp: await otpFor(email) });
+    if (checked.status !== 200) return checked;
+    return c.post('/auth/register', { ...details, verification_token: checked.body.verification_token });
   };
   const newUser = async (over) => {
     const c = client();
     const details = person(over);
-    const res = await c.post('/auth/register', details);
+    const res = await register(details, c);
     if (res.status !== 201) throw new Error(JSON.stringify(res.body));
+    const login = await c.post('/auth/login', { identifier: details.email, password: details.password });
+    if (login.status !== 200) throw new Error(JSON.stringify(login.body));
     return { ...c, details, id: res.body.user.id };
   };
   const newVehicle = async (user, over = {}) => {
@@ -168,5 +190,5 @@ export async function boot(name) {
     await db.pool.end();
     await fs.rm(storage, { recursive: true, force: true });
   };
-  return { base, db, rzp: rzp.state, storage, client, person, newUser, newVehicle, newAdmin, newPlan, customerPays, webhook, buy, scanAndWait, close };
+  return { base, db, rzp: rzp.state, storage, client, person, otpFor, register, newUser, newVehicle, newAdmin, newPlan, customerPays, webhook, buy, scanAndWait, close };
 }

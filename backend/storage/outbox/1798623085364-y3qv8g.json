@@ -1,0 +1,7 @@
+{
+  "from": "ParkNudge <no-reply@example.com>",
+  "to": "demouser@gmail.com",
+  "subject": "Confirm your email address",
+  "html": "<!doctype html><body style=\"margin:0;background:#eef1f5;padding:24px;font-family:Arial,sans-serif;color:#0b1626\">\n<table role=\"presentation\" width=\"100%\" style=\"max-width:520px;margin:auto;background:#fff;border-radius:14px;overflow:hidden\" cellspacing=\"0\">\n<tr><td style=\"background:#0b1626;color:#c6ff2e;padding:18px 28px;font-size:18px;font-weight:bold\">ParkNudge</td></tr>\n<tr><td style=\"padding:28px\"><h1 style=\"font-size:20px;margin:0 0 12px\">Confirm your email address</h1>\n<p style=\"font-size:15px;line-height:1.55;white-space:pre-line;margin:0 0 20px\">Confirm this address so we can send you alerts about your vehicles. The link expires in 48 hours.</p>\n<a href=\"http://localhost:5173/verify-email#rfveW8kjiJ6ZlQERBKSpNfz-aVVgY8S3LrBvq9SKaDs\" style=\"display:inline-block;background:#c6ff2e;color:#0b1626;font-weight:bold;padding:12px 20px;border-radius:9px;text-decoration:none\">Confirm email</a>\n</td></tr></table></body>",
+  "text": "Confirm this address so we can send you alerts about your vehicles. The link expires in 48 hours.\n\nConfirm email: http://localhost:5173/verify-email#rfveW8kjiJ6ZlQERBKSpNfz-aVVgY8S3LrBvq9SKaDs"
+}

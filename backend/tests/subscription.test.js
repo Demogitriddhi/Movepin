@@ -193,7 +193,7 @@ test('admin sees subscription totals, filters and a per-user history', async () 
 
 test('validation: mobile, email, password and names on every account form', async () => {
   const reject = async (over, field) => {
-    const res = await t.client().post('/auth/register', t.person(over));
+    const res = await t.client().post('/auth/register/request-otp', t.person(over));
     assert.equal(res.status, 422, JSON.stringify(over));
     assert.ok(res.body.error.fields[field], `${JSON.stringify(over)} → ${JSON.stringify(res.body.error.fields)}`);
   };
@@ -204,8 +204,9 @@ test('validation: mobile, email, password and names on every account form', asyn
   await reject({ confirm_password: undefined }, 'confirm_password');
   await reject({ full_name: '   ' }, 'full_name');
   await reject({ full_name: '12345' }, 'full_name');
-  await reject({ city: '<b>1</b>' }, 'city');
-  const ok = await t.client().post('/auth/register', t.person({ email: '  Trim.Me@Example.com ', full_name: '  Asha Verma ', password: 'ParkNudge@123' }));
+  await reject({ city_id: '<b>1</b>' }, 'city_id');
+  await reject({ state_id: 1 }, 'state_id');
+  const ok = await t.register(t.person({ email: '  Trim.Me@Example.com ', full_name: '  Asha Verma ', password: 'ParkNudge@123' }));
   assert.deepEqual([ok.status, ok.body.user.email, ok.body.user.full_name], [201, 'trim.me@example.com', 'Asha Verma']);
 
   const u = await t.newUser();

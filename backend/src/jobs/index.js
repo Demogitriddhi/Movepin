@@ -26,6 +26,7 @@ export async function purgeOldData() {
   await query('UPDATE scan_logs SET ip_hash = NULL, device = NULL WHERE created_at < UTC_TIMESTAMP() - INTERVAL ? DAY AND ip_hash IS NOT NULL', [days]);
   await query('DELETE FROM auth_sessions WHERE expires_at < UTC_TIMESTAMP()');
   await query('DELETE FROM auth_tokens WHERE expires_at < UTC_TIMESTAMP()');
+  await query('DELETE FROM email_otps WHERE updated_at < UTC_TIMESTAMP() - INTERVAL 1 DAY');
   await query('DELETE FROM scan_blocks WHERE expires_at < UTC_TIMESTAMP()');
 }
 

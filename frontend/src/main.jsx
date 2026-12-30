@@ -1,6 +1,6 @@
 import { Component, lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { PageLoader } from './components/feedback.jsx';
 import { Button } from './components/ui.jsx';
 import { userAuth } from './context/AuthContext.jsx';
@@ -8,7 +8,7 @@ import { SiteProvider } from './context/SiteContext.jsx';
 import { ToastProvider } from './context/ToastContext.jsx';
 import './index.css';
 import { PublicLayout } from './layouts/PublicLayout.jsx';
-import { ForgotPassword, Login, NotFound, Register, ResetPassword, VerifyEmail } from './pages/public/AuthPages.jsx';
+import { ForgotPassword, Login, NotFound, Register, VerifyEmail } from './pages/public/AuthPages.jsx';
 import { Landing } from './pages/public/Landing.jsx';
 import { Pricing } from './pages/public/Pricing.jsx';
 import { RequestStatus } from './pages/public/RequestStatus.jsx';
@@ -33,7 +33,7 @@ const Site = () => (
     <Route element={<PublicLayout />}>
       <Route index element={<Landing />} /><Route path="pricing" element={<Pricing />} />
       <Route element={<userAuth.GuestOnly />}><Route path="login" element={<Login />} /><Route path="register" element={<Register />} /></Route>
-      <Route path="forgot-password" element={<ForgotPassword />} /><Route path="reset-password" element={<ResetPassword />} /><Route path="verify-email" element={<VerifyEmail />} />
+      <Route path="forgot-password" element={<ForgotPassword />} /><Route path="reset-password" element={<Navigate to="/forgot-password" replace />} /><Route path="verify-email" element={<VerifyEmail />} />
       <Route path="*" element={<NotFound />} />
     </Route>
     <Route element={<userAuth.Guard />}><Route path="app/*" element={<UserRoutes />} /></Route>

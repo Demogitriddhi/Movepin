@@ -23,6 +23,8 @@ export const api = Router();
 // ── Public ──
 api.get('/public/config', pub.config);
 api.get('/public/plans', pub.plans);
+api.get('/public/states', pub.states);
+api.get('/public/states/:id/cities', id, pub.cities);
 api.get('/public/qr/:token', limit.scanLimit, token, pub.scan);
 api.post('/public/qr/:token/requests', limit.contactLimit, token, body(s.contactRequest), pub.createRequest);
 api.post('/public/qr/:token/call', limit.contactLimit, token, body(s.callRequest), pub.call);
@@ -30,9 +32,14 @@ api.get('/public/requests/:token', limit.statusLimit, token, pub.requestStatus);
 api.post('/public/requests/:token/cancel', limit.statusLimit, token, pub.cancelRequest);
 
 // ── Authentication ──
+api.post('/auth/register/request-otp', limit.otpSendLimit, body(s.registerOtp), auth.requestRegistrationOtp);
+api.post('/auth/register/resend-otp', limit.otpSendLimit, body(s.otpEmail), auth.resendRegistrationOtp);
+api.post('/auth/register/verify-otp', limit.otpVerifyLimit, body(s.otpCheck), auth.verifyRegistrationOtp);
 api.post('/auth/register', limit.registerLimit, body(s.register), auth.register);
 api.post('/auth/login', ...limit.loginLimit, body(s.login), auth.login);
-api.post('/auth/forgot-password', limit.emailLimit, body(s.forgot), auth.forgotPassword);
+api.post('/auth/forgot-password', limit.otpSendLimit, body(s.otpEmail), auth.forgotPassword);
+api.post('/auth/forgot-password/resend-otp', limit.otpSendLimit, body(s.otpEmail), auth.forgotPassword);
+api.post('/auth/forgot-password/verify-otp', limit.otpVerifyLimit, body(s.otpCheck), auth.verifyResetOtp);
 api.post('/auth/reset-password', limit.tokenLimit, body(s.reset), auth.resetPassword);
 api.post('/auth/verify-email', limit.tokenLimit, body(s.verifyEmail), auth.verifyEmail);
 api.post('/auth/logout', requireUser, auth.logout);

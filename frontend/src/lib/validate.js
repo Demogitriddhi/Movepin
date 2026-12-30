@@ -39,9 +39,12 @@ export const rules = {
   whole,
   pincode: (v) => (!String(v ?? '').trim() ? 'Pincode is required' : /^[1-9]\d{5}$/.test(String(v).trim()) ? null : 'Enter a valid 6-digit pincode'),
   password: (v) => (!v ? 'Password is required' : PASSWORD_CHECKS.find(([ok]) => !ok(v))?.[1] ?? null),
-  confirm: (field) => (v, all) => (!v ? 'Confirm the password' : v === all[field] ? null : 'The passwords do not match'),
+  confirm: (field, message = 'The passwords do not match') => (v, all) => (!v ? 'Confirm the password' : v === all[field] ? null : message),
+  otp: (v) => (!v ? 'Enter the OTP' : /^\d{6}$/.test(v) ? null : 'Enter the 6-digit OTP'),
   plate,
   min: (what, n) => (v) => (!String(v ?? '').trim() ? `${what} is required` : String(v).trim().length >= n ? null : `${what} must be at least ${n} characters`),
 };
 export const addressRules = { address_line: rules.min('Residential address', 10), city: rules.words('City'), state: rules.required('State'), pincode: rules.pincode };
+/** Registration picks the place from lists, so it checks ids instead of typed names. */
+export const locationRules = { address_line: addressRules.address_line, state_id: rules.required('State'), city_id: rules.required('City'), pincode: rules.pincode };
 export const vehicleRules = { vehicle_type: rules.required('Vehicle type'), registration_number: rules.plate, brand: rules.withText('Brand'), model: rules.withText('Model'), colour: rules.words('Colour') };

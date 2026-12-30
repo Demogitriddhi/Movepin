@@ -25,7 +25,8 @@ Razorpay webhooks ────────────────▶│  └─
 | users | Owners, address, privacy and notification preferences | unique email, mobile |
 | admin_users | Staff, separate from users | unique email; role |
 | auth_sessions | Hashed login sessions for both kinds of account | unique token_hash |
-| auth_tokens | Hashed single-use reset / verification tokens | unique token_hash; FK user |
+| auth_tokens | Hashed single-use email confirmation tokens | unique token_hash; FK user |
+| email_otps | Hashed OTPs for registration and password reset, with attempt and resend limits | unique (purpose, email), token_hash |
 | vehicles | Many per user | FK user; unique live registration |
 | subscription_plans | Admin-controlled base price, GST rate and term in days | unique code |
 | subscriptions | One per vehicle, extended on renewal | unique vehicle; FK user, plan |
@@ -57,7 +58,7 @@ Scanner names, phones, IP hashes and user agents are erased after `privacy.reten
 
 | Group | Endpoints |
 |---|---|
-| auth | register, login, logout, logout-all, forgot-password, reset-password, verify-email, resend-verification, me (GET/PATCH), preferences, change-password |
+| auth | register (request-otp, resend-otp, verify-otp, then register), login, logout, logout-all, forgot-password (resend-otp, verify-otp), reset-password, verify-email, resend-verification, me (GET/PATCH), preferences, change-password |
 | vehicles | CRUD, activate, deactivate, image (PUT/GET/DELETE) |
 | subscriptions | list, cancel |
 | payments | orders, verify, webhook, list, detail, refresh |

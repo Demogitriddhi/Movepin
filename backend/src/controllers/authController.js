@@ -1,8 +1,10 @@
-import { one, query } from '../config/db.js';
+import { one, query, transaction } from '../config/db.js';
 import { COOKIE } from '../middleware/auth.js';
 import { byUser, record } from '../services/activityService.js';
 import * as account from '../services/accountService.js';
 import { cookieOptions, createSession, deleteAllSessions, deleteSession } from '../services/sessionService.js';
+import { consumeOtpToken, OTP_TIMING, otpWasRequested, verifyOtp } from '../services/otpService.js';
+import { AppError, badRequest, conflict } from '../utils/errors.js';
 import { signInMobile } from '../validators/common.js';
 
 const PROFILE = ['id', 'full_name', 'display_name', 'email', 'email_verified_at', 'mobile', 'alt_mobile', 'address_line', 'city', 'state', 'pincode', 'name_visibility', 'call_mode', 'notify_email', 'notify_sms', 'notify_whatsapp', 'created_at'];
@@ -15,17 +17,57 @@ async function signIn(req, res, id) {
   res.cookie(COOKIE.user, token, cookie);
 }
 
+async function findPlace(f) {
+  const place = await one(
+    'SELECT s.name AS state, c.name AS city FROM cities c JOIN states s ON s.id = c.state_id WHERE c.id = ? AND s.id = ?',
+    [f.city_id, f.state_id]);
+  if (!place) {
+    const message = 'Select the state and city again';
+    throw new AppError(422, 'VALIDATION_FAILED', message, { fields: { state_id: message } });
+  }
+  return place;
+}
+
+async function refuseDuplicates({ email, mobile }) {
+  const taken = (field, message) => conflict(message, 'DUPLICATE', { fields: { [field]: message } });
+  if (await one('SELECT id FROM users WHERE email = ?', [email])) throw taken('email', 'An account with this email already exists.');
+  if (mobile && await one('SELECT id FROM users WHERE mobile = ?', [mobile])) throw taken('mobile', 'An account with this mobile number already exists.');
+}
+
+/** Step 1: checks every detail, then emails an OTP. No account exists until the email is verified. */
+export async function requestRegistrationOtp(req, res) {
+  await findPlace(req.valid.body);
+  await refuseDuplicates(req.valid.body);
+  await account.sendRegistrationOtp(req.valid.body.email);
+  res.json({ message: 'We sent a 6-digit OTP to your email address.', ...OTP_TIMING });
+}
+export async function resendRegistrationOtp(req, res) {
+  const { email } = req.valid.body;
+  if (!(await otpWasRequested('registration', email))) throw badRequest('Please fill in the registration form again.', 'OTP_NOT_REQUESTED');
+  await refuseDuplicates({ email });
+  await account.sendRegistrationOtp(email);
+  res.json({ message: 'We sent a new OTP to your email address.', ...OTP_TIMING });
+}
+/** Step 2: a correct OTP returns the token that step 3 needs. */
+export async function verifyRegistrationOtp(req, res) {
+  res.json({ verification_token: await verifyOtp('registration', req.valid.body.email, req.valid.body.otp) });
+}
+
+/** Step 3: creates the account. The person then logs in. */
 export async function register(req, res) {
-  const { password, confirm_password: _confirmed, ...f } = req.valid.body;
+  const { password, confirm_password: _confirmed, verification_token: token, ...f } = req.valid.body;
+  const place = await findPlace(f);
   const hash = await account.hashPassword(password);
-  const { insertId } = await query(
-    'INSERT INTO users (full_name, email, mobile, alt_mobile, password_hash, address_line, city, state, pincode) VALUES (?,?,?,?,?,?,?,?,?)',
-    [f.full_name, f.email, f.mobile, f.alt_mobile, hash, f.address_line, f.city, f.state, f.pincode]);
+  const insertId = await transaction(async (db) => {
+    if ((await consumeOtpToken('registration', token, db)) !== f.email) throw badRequest('Verify this email address first.', 'VERIFICATION_EXPIRED');
+    const result = await query(
+      'INSERT INTO users (full_name, email, email_verified_at, mobile, alt_mobile, password_hash, address_line, city, state, pincode, state_id, city_id) VALUES (?,?,UTC_TIMESTAMP(),?,?,?,?,?,?,?,?,?)',
+      [f.full_name, f.email, f.mobile, f.alt_mobile, hash, f.address_line, place.city, place.state, f.pincode, f.state_id, f.city_id], db);
+    return result.insertId;
+  });
   await record({ actorType: 'user', actorId: insertId, action: 'user.registered', entityType: 'user', entityId: insertId, ip: req.ip });
   const user = await load(insertId);
-  account.sendTokenEmailInBackground(user, 'email_verify');
-  await signIn(req, res, insertId);
-  res.status(201).json({ user: present(user) });
+  res.status(201).json({ message: 'Email verified successfully. Your account has been created.', user: present(user) });
 }
 
 export async function login(req, res) {
@@ -50,14 +92,16 @@ export async function logoutAll(req, res) {
 }
 
 export async function forgotPassword(req, res) {
-  const user = await one("SELECT * FROM users WHERE email = ? AND status = 'active'", [req.valid.body.email]);
-  if (user) account.sendTokenEmailInBackground(user, 'password_reset');
-  res.json({ message: 'If an account uses that email, a reset link is on its way.' });
+  await account.sendPasswordResetOtp(req.valid.body.email);
+  res.json({ message: 'If an account uses that email, a 6-digit OTP is on its way.', ...OTP_TIMING });
+}
+export async function verifyResetOtp(req, res) {
+  res.json({ reset_token: await verifyOtp('password_reset', req.valid.body.email, req.valid.body.otp) });
 }
 export async function resetPassword(req, res) {
   const id = await account.resetPassword(req.valid.body.token, req.valid.body.password);
   await record({ actorType: 'user', actorId: id, action: 'user.password_reset', entityType: 'user', entityId: id, ip: req.ip });
-  res.json({ message: 'Your password was changed. Please log in.' });
+  res.json({ message: 'Your password has been changed successfully.' });
 }
 export async function verifyEmail(req, res) {
   await account.verifyEmail(req.valid.body.token);

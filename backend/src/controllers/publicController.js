@@ -21,6 +21,9 @@ export async function plans(_req, res) {
   res.json({ items: items.map(withPrice) });
 }
 
+export const states = async (_req, res) => res.json({ items: await query('SELECT id, name FROM states ORDER BY name') });
+export const cities = async (req, res) => res.json({ items: await query('SELECT id, name FROM cities WHERE state_id = ? ORDER BY name', [req.valid.params.id]) });
+
 const noStore = (res) => res.set({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' });
 export const scan = async (req, res) => { noStore(res); res.json(await contact.viewScan(req.valid.params.token, req)); };
 export const createRequest = async (req, res) => res.status(201).json(await contact.createRequest(req.valid.params.token, req.valid.body, req));
