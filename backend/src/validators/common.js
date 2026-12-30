@@ -39,7 +39,7 @@ export const newPassword = z.string({ error: 'Password is required' })
   .refine((v) => /\d/.test(v), 'Password must include a number')
   .refine((v) => /[^A-Za-z0-9\s]/.test(v), 'Password must include a special character, such as @ or #');
 export const confirmation = z.string({ error: 'Confirm the password' }).min(1, 'Confirm the password');
-export const passwordsMatch = (field) => [(v) => v[field] === v.confirm_password, { path: ['confirm_password'], message: 'The passwords do not match', when: ({ value }) => Boolean(value?.[field] && value?.confirm_password) }];
+export const passwordsMatch = (field, message = 'The passwords do not match') => [(v) => v[field] === v.confirm_password, { path: ['confirm_password'], message, when: ({ value }) => Boolean(value?.[field] && value?.confirm_password) }];
 
 /** Standard plates (MH12AB1234, DL1CAB1234) and Bharat series (22BH1234AA). */
 export const registration = z.string({ error: 'Registration number is required' })
@@ -52,6 +52,10 @@ export const address = {
   state: z.enum(STATES, { error: 'Select a state' }),
   pincode: z.string({ error: 'Pincode is required' }).trim().regex(/^[1-9]\d{5}$/, 'Enter a valid 6-digit pincode'),
 };
+
+/** Ids from the state and city lists. The controller checks that they belong together. */
+const listId = (label) => z.coerce.number({ error: `Select a ${label}` }).int(`Select a ${label}`).positive(`Select a ${label}`);
+export const location = { state_id: listId('state'), city_id: listId('city') };
 
 export const vehicleFields = {
   vehicle_type: z.enum(VEHICLE_TYPES, { error: 'Select a vehicle type' }),

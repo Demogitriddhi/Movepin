@@ -2,11 +2,11 @@ import axios from 'axios';
 
 export const http = axios.create({ baseURL: '/api/v1', withCredentials: true, timeout: 30_000, headers: { 'X-Requested-With': 'ParkNudge' } });
 
-/** Every failure reaches the UI as { status, code, message, fields }. */
+/** Every failure reaches the UI as { status, code, message, fields, retryAfter }. */
 export class ApiError extends Error {
-  constructor({ status = 0, code = 'NETWORK', message, fields = {} }) {
+  constructor({ status = 0, code = 'NETWORK', message, fields = {}, retryAfter }) {
     super(message);
-    Object.assign(this, { status, code, fields });
+    Object.assign(this, { status, code, fields, retryAfter });
   }
 }
 
@@ -20,6 +20,7 @@ http.interceptors.response.use(
       status: error.response?.status,
       code: details?.code,
       fields: details?.fields,
+      retryAfter: details?.retry_after,
       message: details?.message ?? (error.response ? 'Something went wrong. Please try again.' : 'We could not reach the server. Check your connection and try again.'),
     });
     if (failure.status === 401 && failure.code === 'UNAUTHENTICATED') window.dispatchEvent(new CustomEvent('session-ended', { detail: error.config?.url?.startsWith('/admin') ? 'admin' : 'user' }));

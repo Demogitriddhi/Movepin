@@ -1,0 +1,7 @@
+{
+  "from": "ParkNudge <no-reply@example.com>",
+  "to": "fadadupranav@gmail.com",
+  "subject": "Reset your password",
+  "html": "<!doctype html><body style=\"margin:0;background:#eef1f5;padding:24px;font-family:Arial,sans-serif;color:#0b1626\">\n<table role=\"presentation\" width=\"100%\" style=\"max-width:520px;margin:auto;background:#fff;border-radius:14px;overflow:hidden\" cellspacing=\"0\">\n<tr><td style=\"background:#0b1626;color:#c6ff2e;padding:18px 28px;font-size:18px;font-weight:bold\">ParkNudge</td></tr>\n<tr><td style=\"padding:28px\"><h1 style=\"font-size:20px;margin:0 0 12px\">Reset your password</h1>\n<p style=\"font-size:15px;line-height:1.55;white-space:pre-line;margin:0 0 20px\">Use the button below to choose a new password. The link works once and expires in 60 minutes.\n\nIf you did not ask for this, you can ignore this email.</p>\n<a href=\"http://localhost:5173/reset-password#Mhd3qsgJr3UV28nL7s49C7wkOPt5pRz1d0p9Cl8NDME\" style=\"display:inline-block;background:#c6ff2e;color:#0b1626;font-weight:bold;padding:12px 20px;border-radius:9px;text-decoration:none\">Choose a new password</a>\n</td></tr></table></body>",
+  "text": "Use the button below to choose a new password. The link works once and expires in 60 minutes.\n\nIf you did not ask for this, you can ignore this email.\n\nChoose a new password: http://localhost:5173/reset-password#Mhd3qsgJr3UV28nL7s49C7wkOPt5pRz1d0p9Cl8NDME"
+}

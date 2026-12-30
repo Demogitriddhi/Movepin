@@ -1,10 +1,12 @@
 import bcrypt from 'bcryptjs';
 import { env } from '../config/env.js';
 import { one, query, transaction } from '../config/db.js';
-import { AppError, badRequest, forbidden } from '../utils/errors.js';
+import { AppError, badRequest, forbidden, unavailable } from '../utils/errors.js';
 import { randomToken, sha256 } from '../utils/crypto.js';
 import { minutesFromNow } from '../utils/dates.js';
-import { sendMail } from './mailService.js';
+import { mailAvailable, sendMail } from './mailService.js';
+import { sendPasswordResetOtpEmail, sendRegistrationOtpEmail } from './otpEmails.js';
+import { cancelOtp, consumeOtpToken, issueOtp } from './otpService.js';
 import { deleteAllSessions } from './sessionService.js';
 import { log } from '../utils/logger.js';
 import { isTest } from '../config/env.js';
@@ -44,7 +46,6 @@ export async function changePassword(type, id, current, next, sessionId) {
 }
 
 const EMAILS = {
-  password_reset: { minutes: 60, path: '/reset-password', subject: 'Reset your password', body: 'Use the button below to choose a new password. The link works once and expires in 60 minutes.\n\nIf you did not ask for this, you can ignore this email.', label: 'Choose a new password' },
   email_verify: { minutes: 2880, path: '/verify-email', subject: 'Confirm your email address', body: 'Confirm this address so we can send you alerts about your vehicles. The link expires in 48 hours.', label: 'Confirm email' },
 };
 
@@ -57,9 +58,25 @@ export async function sendTokenEmail(user, purpose) {
   await sendMail({ to: user.email, subject: mail.subject, body: mail.body, actionLabel: mail.label, actionUrl: `${env.PUBLIC_APP_URL}${mail.path}#${token}` });
 }
 
-export const sendTokenEmailInBackground = (user, purpose) => {
-  sendTokenEmail(user, purpose).catch((error) => log.error('account email failed', { user: user.id, purpose, error }));
-};
+/** Waits for the email, so the person learns at once if it could not be sent. */
+export async function sendRegistrationOtp(email) {
+  const code = await issueOtp('registration', email);
+  try {
+    await sendRegistrationOtpEmail(email, code);
+  } catch (error) {
+    log.error('registration OTP email failed', { error });
+    await cancelOtp('registration', email, code);
+    throw unavailable('We could not send the OTP email. Please try again in a few minutes.', 'EMAIL_FAILED');
+  }
+}
+
+/** Unknown addresses get a code too, but no email: limits, errors and replies then look the same for everyone. */
+export async function sendPasswordResetOtp(email) {
+  if (!mailAvailable()) throw unavailable('Email is not available right now. Please try again later.', 'EMAIL_FAILED');
+  const code = await issueOtp('password_reset', email);
+  const user = await one("SELECT id, email FROM users WHERE email = ? AND status = 'active'", [email]);
+  if (user) sendPasswordResetOtpEmail(user.email, code).catch((error) => log.error('password reset OTP email failed', { user: user.id, error }));
+}
 
 async function consumeToken(db, token, purpose) {
   const row = await one('SELECT * FROM auth_tokens WHERE token_hash = ? AND purpose = ? AND used_at IS NULL AND expires_at > UTC_TIMESTAMP() FOR UPDATE', [sha256(token), purpose], db);
@@ -71,7 +88,10 @@ async function consumeToken(db, token, purpose) {
 export async function resetPassword(token, password) {
   const hash = await hashPassword(password);
   return transaction(async (db) => {
-    const userId = await consumeToken(db, token, 'password_reset');
+    const email = await consumeOtpToken('password_reset', token, db);
+    const user = await one("SELECT id FROM users WHERE email = ? AND status = 'active' FOR UPDATE", [email], db);
+    if (!user) throw badRequest('Your email verification has expired. Please request a new OTP.', 'VERIFICATION_EXPIRED');
+    const userId = user.id;
     await query('UPDATE users SET password_hash = ?, failed_logins = 0, locked_until = NULL, email_verified_at = COALESCE(email_verified_at, UTC_TIMESTAMP()) WHERE id = ?', [hash, userId], db);
     await deleteAllSessions('user', userId, {}, db);
     return userId;

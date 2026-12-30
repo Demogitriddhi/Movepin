@@ -17,17 +17,67 @@ const outbox = async (to) => {
 };
 const tokenIn = (mail) => mail.text.match(/#([\w-]+)/)[1];
 
-test('registration signs the user in and trims the details', async () => {
+test('registration verifies the email, trims the details and leaves signing in to the person', async () => {
   const c = t.client();
-  const res = await c.post('/auth/register', t.person({ mobile: ' 9811122333 ' }));
+  const details = t.person({ mobile: ' 9811122333 ' });
+  const res = await t.register(details, c);
   assert.equal(res.status, 201);
   assert.equal(res.body.user.mobile, '9811122333');
   assert.equal(res.body.user.password_hash, undefined);
-  assert.equal((await c.get('/auth/me')).status, 200);
+  assert.ok(res.body.user.email_verified_at);
+  assert.equal((await c.get('/auth/me')).status, 401);
+  assert.equal((await c.post('/auth/login', { identifier: details.email, password: details.password })).status, 200);
+});
+
+const past = (email, column, seconds) => t.db.query(`UPDATE email_otps SET ${column} = UTC_TIMESTAMP() - INTERVAL ? SECOND WHERE email = ?`, [seconds, email]);
+const wrong = (otp) => (otp === '000000' ? '111111' : '000000');
+
+test('an account cannot be created without a verified email', async () => {
+  const c = t.client();
+  const a = t.person();
+  const b = t.person();
+  assert.equal((await c.post('/auth/register', a)).status, 422);
+  assert.equal((await c.post('/auth/register', { ...a, verification_token: 'x'.repeat(43) })).status, 400);
+  await c.post('/auth/register/request-otp', a);
+  const { verification_token: token } = (await c.post('/auth/register/verify-otp', { email: a.email, otp: await t.otpFor(a.email) })).body;
+  assert.equal((await c.post('/auth/register', { ...b, verification_token: token })).status, 400, 'token of another email');
+  assert.equal((await c.post('/auth/reset-password', { token, password: 'Brand-new-pass-1', confirm_password: 'Brand-new-pass-1' })).status, 400, 'token of another purpose');
+  const taken = await t.newUser();
+  assert.equal((await c.post('/auth/register', { ...a, mobile: taken.details.mobile, verification_token: token })).status, 409);
+  assert.equal((await c.post('/auth/register', { ...a, verification_token: token })).status, 201, 'the token survives a failed attempt');
+  assert.equal((await c.post('/auth/register', { ...a, email: b.email, verification_token: token })).status, 400, 'single use');
+});
+
+test('OTP rules: hashed, expiring, single use, limited attempts and resends', async () => {
+  const c = t.client();
+  const a = t.person();
+  const verify = (otp) => c.post('/auth/register/verify-otp', { email: a.email, otp });
+  assert.equal((await c.post('/auth/register/resend-otp', { email: a.email })).status, 400);
+  const asked = await c.post('/auth/register/request-otp', a);
+  const first = await t.otpFor(a.email);
+  assert.ok(!JSON.stringify(asked.body).includes(first));
+  assert.ok(!JSON.stringify(await t.db.query('SELECT * FROM email_otps')).includes(`"${first}"`));
+  const early = await c.post('/auth/register/resend-otp', { email: a.email });
+  assert.deepEqual([early.status, early.body.error.code, early.body.error.retry_after > 50], [429, 'OTP_COOLDOWN', true]);
+  await past(a.email, 'expires_at', 1);
+  assert.equal((await verify(first)).body.error.code, 'OTP_EXPIRED');
+  await past(a.email, 'sent_at', 61);
+  assert.equal((await c.post('/auth/register/resend-otp', { email: a.email })).status, 200);
+  const second = await t.otpFor(a.email);
+  if (first !== second) assert.equal((await verify(first)).body.error.code, 'OTP_INCORRECT');
+  for (let i = 0; i < 5; i += 1) await verify(wrong(second));
+  assert.equal((await verify(second)).body.error.code, 'OTP_LOCKED');
+  for (let i = 0; i < 3; i += 1) { await past(a.email, 'sent_at', 61); assert.equal((await c.post('/auth/register/resend-otp', { email: a.email })).status, 200); }
+  await past(a.email, 'sent_at', 61);
+  assert.equal((await c.post('/auth/register/resend-otp', { email: a.email })).body.error.code, 'OTP_LIMIT');
+  const last = await t.otpFor(a.email);
+  assert.equal((await c.post('/auth/forgot-password/verify-otp', { email: a.email, otp: last })).status, 400, 'other purpose');
+  assert.equal((await verify(last)).status, 200);
+  assert.equal((await verify(last)).status, 400);
 });
 
 test('registration validates every field', async () => {
-  const bad = { full_name: 'A', email: 'nope', mobile: '12345', address_line: 'x', city: '', state: 'Atlantis', pincode: '0123', password: 'short' };
+  const bad = { full_name: 'A', email: 'nope', mobile: '12345', address_line: 'x', state_id: '', city_id: 'Atlantis', pincode: '0123', password: 'short' };
   const res = await t.client().post('/auth/register', bad);
   assert.equal(res.status, 422);
   for (const f of Object.keys(bad)) assert.ok(res.body.error.fields[f], `missing error for ${f}`);
@@ -35,8 +85,8 @@ test('registration validates every field', async () => {
 
 test('duplicate email and mobile are refused', async () => {
   const u = await t.newUser();
-  assert.equal((await t.client().post('/auth/register', t.person({ email: u.details.email.toUpperCase() }))).status, 409);
-  const dup = await t.client().post('/auth/register', t.person({ mobile: u.details.mobile }));
+  assert.equal((await t.client().post('/auth/register/request-otp', t.person({ email: u.details.email.toUpperCase() }))).status, 409);
+  const dup = await t.client().post('/auth/register/request-otp', t.person({ mobile: u.details.mobile }));
   assert.equal(dup.status, 409);
   assert.ok(dup.body.error.fields.mobile);
 });
@@ -66,17 +116,25 @@ test('password reset: single use, ends sessions, reveals nothing about unknown e
   const known = await t.client().post('/auth/forgot-password', { email: u.details.email });
   const unknown = await t.client().post('/auth/forgot-password', { email: 'nobody@example.com' });
   assert.deepEqual(known.body, unknown.body);
-  const mail = (await outbox(u.details.email)).find((m) => m.subject.includes('Reset'));
-  const token = tokenIn(mail);
+  await outbox(u.details.email);
+  assert.equal((await outbox('nobody@example.com')).length, 0);
+  const check = (email, otp) => t.client().post('/auth/forgot-password/verify-otp', { email, otp });
+  const otp = await t.otpFor(u.details.email);
+  assert.deepEqual((await check(u.details.email, wrong(otp))).body.error.code, 'OTP_INCORRECT');
+  assert.equal((await t.client().post('/auth/forgot-password', { email: 'nobody@example.com' })).body.error.code, 'OTP_COOLDOWN');
+  const token = (await check(u.details.email, otp)).body.reset_token;
   assert.equal((await t.client().post('/auth/reset-password', { token, password: 'Brand-new-pass-1', confirm_password: 'Brand-new-pass-1' })).status, 200);
   assert.equal((await t.client().post('/auth/reset-password', { token, password: 'Brand-new-pass-2', confirm_password: 'Brand-new-pass-2' })).status, 400);
   assert.equal((await u.get('/auth/me')).status, 401);
   assert.equal((await t.client().post('/auth/login', { identifier: u.details.email, password: 'Brand-new-pass-1' })).status, 200);
+  assert.equal((await t.client().post('/auth/login', { identifier: u.details.email, password: u.details.password })).status, 401);
 });
 
-test('email verification', async () => {
+test('email verification link, for an address changed later', async () => {
   const u = await t.newUser();
-  const [mail] = await outbox(u.details.email);
+  await t.db.query('UPDATE users SET email_verified_at = NULL WHERE id = ?', [u.id]);
+  await u.post('/auth/resend-verification');
+  const mail = (await outbox(u.details.email)).find((m) => m.subject.includes('Confirm'));
   assert.equal((await t.client().post('/auth/verify-email', { token: tokenIn(mail) })).status, 200);
   assert.ok((await u.get('/auth/me')).body.user.email_verified_at);
 });
