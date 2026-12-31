@@ -38,7 +38,11 @@ const schema = z.object({
   SMTP_USER: text,
   SMTP_PASSWORD: text,
   SMTP_FROM_EMAIL: text,
+<<<<<<< Updated upstream
   MAIL_FROM: z.string().default('Movepin <no-reply@example.com>'),
+=======
+  MAIL_FROM: z.string().default('ParkNudge <refotoback@gmail.com>'),
+>>>>>>> Stashed changes
   SMS_PROVIDER: z.enum(['none', 'msg91', 'twilio']).default('none'),
   MSG91_AUTH_KEY: text,
   MSG91_TEMPLATE_ID: text,

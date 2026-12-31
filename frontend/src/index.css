@@ -43,5 +43,69 @@
   .control { @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink transition-colors placeholder:text-[#7b8a9d] hover:border-mist focus:border-navy focus:outline-2 focus:outline-offset-0 focus:outline-navy disabled:bg-paper disabled:text-muted aria-invalid:border-bad; }
 }
 
+/* Home page car park, on a 14s loop: blocked in, message, reply, park, back out, drive off, come round again.
+   Resting styles are the still picture shown when motion is reduced. --in and --out are just outside the view. */
+.scene-car { --in: -120px; --out: 2320px; transform: translate(990px, 215px); animation: scene-park 14s infinite; }
+.scene-ask { animation: scene-ask 14s infinite; }
+.scene-reply { animation: scene-reply 14s infinite; }
+@media (max-width: 640px) { .scene-car { --in: 580px; --out: 1620px; } }
+@keyframes scene-ask {
+  0%, 5% { opacity: 0; transform: translateY(10px); }
+  8%, 54% { opacity: 1; transform: none; }
+  57%, to { opacity: 0; transform: none; }
+}
+@keyframes scene-reply {
+  0%, 16% { opacity: 0; transform: translateY(10px); }
+  19%, 54% { opacity: 1; transform: none; }
+  57%, to { opacity: 0; transform: none; }
+}
+@keyframes scene-park {
+  0%, 24% { transform: translate(990px, 215px) rotate(0deg); animation-timing-function: ease-in; }
+  32% { transform: translate(1130px, 215px) rotate(0deg); animation-timing-function: linear; }
+  37% { transform: translate(1198px, 170px) rotate(-55deg); animation-timing-function: ease-out; }
+  43%, 58% { transform: translate(1210px, 88px) rotate(-90deg); animation-timing-function: ease-in; }
+  64% { transform: translate(1198px, 170px) rotate(-55deg); animation-timing-function: ease-out; }
+  70% { transform: translate(1130px, 215px) rotate(0deg); animation-timing-function: ease-in; }
+  82% { transform: translate(var(--out), 215px) rotate(0deg); animation-timing-function: step-end; }
+  82.1% { transform: translate(var(--in), 215px) rotate(0deg); animation-timing-function: ease-out; }
+  96%, to { transform: translate(990px, 215px) rotate(0deg); }
+}
+
+/* Home page road. The car drives it once each time it comes into view; every stop lights up as the car arrives.
+   --first and --gap are when the car reaches stop 1 and how long it takes between stops. */
+.road { --drive: 7s; --first: 0.95s; --gap: 1.65s; }
+.road-car { transform: translate(34px, 130px); }
+.road-car-down { bottom: 0.25rem; }
+.road-ring { opacity: 0; }
+@media (min-width: 64rem) { .road { --first: 2.31s; --gap: 1.44s; } }
+@media (prefers-reduced-motion: no-preference) {
+  .road-car { transform: none; offset-path: path('M-500 130H144C270 130 306 390 432 390S594 130 720 130S882 390 1008 390H1112'); offset-rotate: auto; offset-distance: 0%; }
+  .road-car-down { bottom: 100%; }
+  .road:not(.is-driving) .road-stop { fill: #fff; background: #fff; }
+  .is-driving .road-car { animation: road-drive var(--drive) linear forwards; }
+  .is-driving .road-car-down { animation: road-down var(--drive) linear forwards; }
+  .is-driving .road-stop { animation: road-arrive 0.5s calc(var(--first) + var(--gap) * var(--stop)) ease-out backwards; }
+  .is-driving .road-ring { animation: road-ring 0.9s calc(var(--first) + var(--gap) * var(--stop)) ease-out; }
+  .is-driving .road-title { animation: road-hop 0.5s calc(var(--first) + var(--gap) * var(--stop)) ease-out; }
+}
+@keyframes road-drive { to { offset-distance: 100%; } }
+@keyframes road-down { to { bottom: 0.25rem; } }
+@keyframes road-arrive { from { fill: #fff; background: #fff; } 50% { transform: scale(1.18); } }
+@keyframes road-ring { from { opacity: 0.9; } to { opacity: 0; transform: scale(2.1); } }
+@keyframes road-hop { 45% { transform: translateY(-7px); } }
+
+/* Home page: the beam reading the card. */
+.scan-line { position: absolute; inset-inline: 12%; top: 58%; height: 4px; border-radius: 2px; background: var(--color-lime); box-shadow: 0 0 14px 3px rgb(198 255 46 / 0.75); animation: scan-line 3.2s ease-in-out infinite alternate; }
+@keyframes scan-line { from { top: 38%; } to { top: 79%; } }
+
+/* Home page parking ticket: a lime stub, a dashed tear line and a notch at each end of it. */
+.ticket {
+  background: repeating-linear-gradient(var(--color-navy) 0 6px, transparent 6px 12px) 71px 0 / 2px 100% no-repeat, linear-gradient(90deg, var(--color-lime) 72px, #fff 72px);
+  mask: radial-gradient(circle at 72px 0, transparent 10px, #000 10.5px), radial-gradient(circle at 72px 100%, transparent 10px, #000 10.5px);
+  mask-composite: intersect;
+}
+/* Home page car front. */
+.windscreen { border-radius: 50% 50% 1.75rem 1.75rem / 3.5rem 3.5rem 1.75rem 1.75rem; background: linear-gradient(115deg, transparent 0 58%, rgb(255 255 255 / 0.05) 58% 70%, transparent 70% 74%, rgb(255 255 255 / 0.05) 74% 78%, transparent 78%), var(--color-navy-2); }
+
 @media (max-width: 640px) { .control { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
