@@ -11,7 +11,7 @@ export async function migrate({ log = console.log } = {}) {
     await conn.query(`CREATE DATABASE IF NOT EXISTS \`${env.DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
     await conn.query(`USE \`${env.DB_NAME}\``);
     await conn.query(SESSION_SQL);
-    const [[{ locked }]] = await conn.query("SELECT GET_LOCK('parknudge_migrate', 30) AS locked");
+    const [[{ locked }]] = await conn.query("SELECT GET_LOCK('movepin_migrate', 30) AS locked");
     if (!locked) throw new Error('Another migration is running.');
     await conn.query('CREATE TABLE IF NOT EXISTS schema_migrations (name VARCHAR(120) PRIMARY KEY, applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)');
     const [done] = await conn.query('SELECT name FROM schema_migrations');

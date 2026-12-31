@@ -1,4 +1,4 @@
-# ParkNudge
+# Movepin
 
 A QR card for vehicles. Someone who is blocked in scans the card and messages or calls the owner without seeing private details. Owners pay a yearly subscription per vehicle, and the QR code is created only after the payment is confirmed.
 
@@ -52,7 +52,7 @@ To scan a code with a real phone, `PUBLIC_APP_URL` must be an address the phone 
 
 ## Tests
 
-The tests create and drop their own `parknudge_test_*` database.
+The tests create and drop their own `movepin_test_*` database.
 
 ```powershell
 cd backend

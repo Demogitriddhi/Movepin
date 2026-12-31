@@ -34,9 +34,9 @@ export async function purgeOldData() {
 async function exclusive(name, work) {
   const conn = await pool.getConnection();
   try {
-    const { ok } = await one('SELECT GET_LOCK(?, 0) AS ok', [`parknudge_${name}`], conn);
+    const { ok } = await one('SELECT GET_LOCK(?, 0) AS ok', [`movepin_${name}`], conn);
     if (!ok) return;
-    try { await work(); } finally { await query('SELECT RELEASE_LOCK(?)', [`parknudge_${name}`], conn); }
+    try { await work(); } finally { await query('SELECT RELEASE_LOCK(?)', [`movepin_${name}`], conn); }
   } catch (error) {
     log.error('job failed', { job: name, error });
   } finally {

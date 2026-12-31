@@ -199,19 +199,19 @@ test('validation: mobile, email, password and names on every account form', asyn
   };
   for (const mobile of ['987654321', '98765432100', '98765abcde', '98765-4321', '98765 43210', '+919876543210', '1234567890', '']) await reject({ mobile }, 'mobile');
   for (const email of ['nope', 'a@b', 'a b@example.com', '@example.com', 'a@example..com', '']) await reject({ email }, 'email');
-  for (const password of ['Ab@1234', 'parknudge@123', 'PARKNUDGE@123', 'ParkNudge@abc', 'ParkNudge123', '']) await reject({ password }, 'password');
+  for (const password of ['Ab@1234', 'movepin@123', 'MOVEPIN@123', 'Movepin@abc', 'Movepin123', '']) await reject({ password }, 'password');
   await reject({ confirm_password: 'Different@123' }, 'confirm_password');
   await reject({ confirm_password: undefined }, 'confirm_password');
   await reject({ full_name: '   ' }, 'full_name');
   await reject({ full_name: '12345' }, 'full_name');
   await reject({ city_id: '<b>1</b>' }, 'city_id');
   await reject({ state_id: 1 }, 'state_id');
-  const ok = await t.register(t.person({ email: '  Trim.Me@Example.com ', full_name: '  Asha Verma ', password: 'ParkNudge@123' }));
+  const ok = await t.register(t.person({ email: '  Trim.Me@Example.com ', full_name: '  Asha Verma ', password: 'Movepin@123' }));
   assert.deepEqual([ok.status, ok.body.user.email, ok.body.user.full_name], [201, 'trim.me@example.com', 'Asha Verma']);
 
   const u = await t.newUser();
   assert.ok((await u.post('/auth/change-password', { current_password: u.details.password, new_password: 'weak', confirm_password: 'weak' })).body.error.fields.new_password);
-  assert.ok((await u.post('/auth/change-password', { current_password: u.details.password, new_password: 'ParkNudge@123', confirm_password: 'ParkNudge@124' })).body.error.fields.confirm_password);
+  assert.ok((await u.post('/auth/change-password', { current_password: u.details.password, new_password: 'Movepin@123', confirm_password: 'Movepin@124' })).body.error.fields.confirm_password);
   assert.ok((await u.patch('/auth/me', { ...u.details, mobile: '98 7654 3210' })).body.error.fields.mobile);
 });
 

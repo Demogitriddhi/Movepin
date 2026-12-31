@@ -30,11 +30,11 @@ let conn;
 try {
   conn = await pool.getConnection();
   // Two setups started together must not both see an empty table.
-  if (!(await one("SELECT GET_LOCK('parknudge_admin', 20) AS ok", [], conn)).ok) throw new Error('Another admin setup is running.');
+  if (!(await one("SELECT GET_LOCK('movepin_admin', 20) AS ok", [], conn)).ok) throw new Error('Another admin setup is running.');
   if (values.initial && (await one('SELECT id FROM admin_users LIMIT 1', [], conn))) {
     console.log('An admin account already exists. Nothing was changed.');
   } else {
-    const name = check(personName('Name', 120), values.name ?? (values.initial ? 'ParkNudge Admin' : undefined));
+    const name = check(personName('Name', 120), values.name ?? (values.initial ? 'Movepin Admin' : undefined));
     const email = check(emailSchema, values.email ?? process.env.ADMIN_EMAIL);
     const role = values.initial ? 'super_admin' : values.role;
     if (!Object.hasOwn(ROLE_PERMISSIONS, role)) throw new Error(`--role must be one of: ${Object.keys(ROLE_PERMISSIONS).join(', ')}`);

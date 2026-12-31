@@ -36,6 +36,6 @@ export function csrfGuard(req, _res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
   const { origin } = req.headers;
   if (origin && !allowedOrigins.has(origin)) throw forbidden('This request came from an unexpected origin.', 'BAD_ORIGIN');
-  if (req.get('X-Requested-With') !== 'ParkNudge') throw forbidden('Missing request header.', 'CSRF');
+  if (req.get('X-Requested-With') !== 'Movepin') throw forbidden('Missing request header.', 'CSRF');
   return next();
 }

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 
-const DEFAULTS = { brand_name: 'ParkNudge', tagline: '', support_email: '', support_phone: '', payments_ready: false, states: [] };
+const DEFAULTS = { brand_name: 'Movepin', tagline: '', support_email: '', support_phone: '', payments_ready: false, states: [] };
 const Site = createContext(DEFAULTS);
 export const useSite = () => useContext(Site);
 
