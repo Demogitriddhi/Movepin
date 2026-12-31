@@ -3,7 +3,7 @@ import { query } from '../config/db.js';
 
 /** Every setting: its default, validation and group. Unknown keys are rejected. */
 export const SETTINGS = {
-  'website.brand_name': { group: 'website', label: 'Brand name', schema: z.string().trim().min(2).max(40), default: 'ParkNudge' },
+  'website.brand_name': { group: 'website', label: 'Brand name', schema: z.string().trim().min(2).max(40), default: 'Movepin' },
   'website.tagline': { group: 'website', label: 'Tagline', schema: z.string().trim().max(120), default: 'Reach the owner. Keep the number private.' },
   'website.support_email': { group: 'website', label: 'Support email', schema: z.string().trim().toLowerCase().max(190).refine((v) => !v || z.email().safeParse(v).success, 'Enter a valid email address'), default: '' },
   'website.support_phone': { group: 'website', label: 'Support phone', schema: z.string().trim().max(20).refine((v) => !v || /^\+?\d[\d\s-]{5,}$/.test(v), 'Enter a valid phone number'), default: '' },

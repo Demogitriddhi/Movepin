@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-export const http = axios.create({ baseURL: '/api/v1', withCredentials: true, timeout: 30_000, headers: { 'X-Requested-With': 'ParkNudge' } });
+export const http = axios.create({ baseURL: '/api/v1', withCredentials: true, timeout: 30_000, headers: { 'X-Requested-With': 'Movepin' } });
 
 /** Every failure reaches the UI as { status, code, message, fields, retryAfter }. */
 export class ApiError extends Error {

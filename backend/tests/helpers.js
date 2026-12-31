@@ -50,7 +50,7 @@ export async function boot(name) {
     DB_PORT: process.env.TEST_DB_PORT ?? '3306',
     DB_USER: process.env.TEST_DB_USER ?? 'root',
     DB_PASSWORD: process.env.TEST_DB_PASSWORD ?? '',
-    DB_NAME: `parknudge_test_${name}_${process.pid}`,
+    DB_NAME: `movepin_test_${name}_${process.pid}`,
     QR_ENCRYPTION_KEY: crypto.randomBytes(32).toString('hex'),
     HASH_SECRET: crypto.randomBytes(32).toString('hex'),
     RAZORPAY_KEY_ID: 'rzp_test_local',
@@ -76,7 +76,7 @@ export async function boot(name) {
       const form = body instanceof FormData;
       const res = await fetch(base + url, {
         method,
-        headers: { 'X-Requested-With': 'ParkNudge', 'X-Forwarded-For': address, ...(cookie && { Cookie: cookie }), ...(body && !form && { 'Content-Type': 'application/json' }), ...headers },
+        headers: { 'X-Requested-With': 'Movepin', 'X-Forwarded-For': address, ...(cookie && { Cookie: cookie }), ...(body && !form && { 'Content-Type': 'application/json' }), ...headers },
         body: form || typeof body === 'string' ? body : body && JSON.stringify(body),
       });
       for (const c of res.headers.getSetCookie()) cookie = c.split(';')[0];

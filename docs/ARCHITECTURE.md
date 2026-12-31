@@ -1,6 +1,6 @@
-# ParkNudge: architecture and design
+# Movepin: architecture and design
 
-ParkNudge is the working product name. It is a setting (`website.brand_name`), so it can be changed from the admin panel.
+Movepin is the product name. It is a setting (`website.brand_name`), so it can be changed from the admin panel.
 
 ## 1. Architecture overview
 
