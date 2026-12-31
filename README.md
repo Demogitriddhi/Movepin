@@ -63,7 +63,7 @@ Set `TEST_DB_HOST`, `TEST_DB_PORT`, `TEST_DB_USER` and `TEST_DB_PASSWORD` if you
 
 ## Go live
 
-1. Build the site: `npm run build` in `frontend`. The API serves `frontend/dist`, so one process runs everything.
+1. Set the API address in `frontend/.env.production` (`VITE_API_URL`), then build the site: `npm run build` in `frontend`. Upload everything in `frontend/dist`, including the hidden `.htaccess`. To let the API serve `frontend/dist` from one process instead, leave `VITE_API_URL` empty.
 2. In `backend/.env` set `NODE_ENV=production`, an https `PUBLIC_APP_URL`, `TRUST_PROXY` (usually `1` behind nginx or a load balancer), a dedicated database user, live Razorpay keys and SMTP.
 3. Back up the database, run `npm run migrate`, then `npm start` under a process manager.
 4. In Razorpay, add the webhook `https://<your-domain>/api/v1/payments/webhook` with the secret from `RAZORPAY_WEBHOOK_SECRET` and these events: `payment.captured`, `payment.authorized`, `payment.failed`, `order.paid`, `refund.processed`, `refund.failed`.

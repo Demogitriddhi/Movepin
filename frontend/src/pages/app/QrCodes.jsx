@@ -6,7 +6,7 @@ import { Empty, Loaded } from '../../components/feedback.jsx';
 import { Button, Confirm, Facts, Modal, PageHeader, Plate, Status } from '../../components/ui.jsx';
 import { useAction } from '../../context/ToastContext.jsx';
 import { useApi, useTitle } from '../../hooks/useApi.js';
-import { api, download } from '../../lib/api.js';
+import { api, API_URL, download } from '../../lib/api.js';
 import { covered, date, dateTime, number } from '../../lib/format.js';
 
 export function QrCodes() {
@@ -24,7 +24,7 @@ export function QrCodes() {
               <article key={q.id} className={`flex flex-col rounded-card border border-line p-5 ${q.status === 'replaced' ? 'bg-transparent' : 'bg-white'}`}>
                 <div className="flex items-start justify-between gap-3"><Plate value={q.registration_number} /><Status value={q.status} /></div>
                 {q.status === 'replaced' ? <p className="mt-3 text-muted">{q.reference} was replaced on {date(q.replaced_at)}. It no longer works.</p> : <>
-                  {covered(q) ? <img src={`/api/v1/qr-codes/${q.id}/image.png`} alt={`QR code for ${q.registration_number}`} loading="lazy" className={`mx-auto my-4 size-44 ${q.status === 'active' ? '' : 'opacity-30'}`} />
+                  {covered(q) ? <img src={`${API_URL}/qr-codes/${q.id}/image.png`} crossOrigin="use-credentials" alt={`QR code for ${q.registration_number}`} loading="lazy" className={`mx-auto my-4 size-44 ${q.status === 'active' ? '' : 'opacity-30'}`} />
                     : <div className="mx-auto my-4 grid size-44 place-items-center rounded-xl bg-paper p-4 text-center text-sm text-muted">Renew the subscription to use this code again.</div>}
                   <p className="mb-4 text-center text-sm text-muted">{q.reference}, scanned {number(q.scan_count)} times</p>
                   {!covered(q) && <Button className="mb-2.5" variant="primary" to={`/app/vehicles/${q.vehicle_id}`}>Renew</Button>}
@@ -49,7 +49,7 @@ function QrDetail({ id, onClose, onReplaced }) {
         <Loaded state={state}>
           {({ qr: q }) => (
             <div className="grid gap-7 md:grid-cols-[auto_1fr]">
-              <div className="flex justify-center"><QrCard unavailable={q.status === 'replaced' ? 'This code was replaced.' : !covered(q) && 'Renew the subscription to use this code again.'} image={`/api/v1/qr-codes/${q.id}/image.png`} reference={q.reference} /></div>
+              <div className="flex justify-center"><QrCard unavailable={q.status === 'replaced' ? 'This code was replaced.' : !covered(q) && 'Renew the subscription to use this code again.'} image={`${API_URL}/qr-codes/${q.id}/image.png`} reference={q.reference} /></div>
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center gap-3"><Plate value={q.registration_number} /><Status value={q.status} /></div>
                 <Facts items={[['Reference', q.reference], ['Issued', date(q.created_at)], ['Valid until', date(q.expires_at)], ['Scans', number(q.scan_count)], ['Last scan', dateTime(q.last_scanned_at)]]} />

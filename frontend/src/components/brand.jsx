@@ -23,7 +23,7 @@ export function QrCard({ image, unavailable, reference = 'PN-SAMP-LE00' }) {
         <p className="mt-2 text-sm leading-snug text-mist">Scan to send me a message. You do not need an app or an account.</p>
       </div>
       <div className="mx-auto mt-4 w-[70%] rounded-xl bg-white p-3.5">
-        {unavailable ? <p className="grid aspect-square place-items-center text-center text-sm text-muted">{unavailable}</p> : image ? <img src={image} alt={`QR code ${reference}`} className="w-full" /> : <svg viewBox={`0 0 ${SAMPLE_QR.size} ${SAMPLE_QR.size}`} shapeRendering="crispEdges" role="img" aria-label="Sample QR code" className="w-full"><path d={SAMPLE_QR.path} fill="#0B1626" /></svg>}
+        {unavailable ? <p className="grid aspect-square place-items-center text-center text-sm text-muted">{unavailable}</p> : image ? <img src={image} crossOrigin="use-credentials" alt={`QR code ${reference}`} className="w-full" /> : <svg viewBox={`0 0 ${SAMPLE_QR.size} ${SAMPLE_QR.size}`} shapeRendering="crispEdges" role="img" aria-label="Sample QR code" className="w-full"><path d={SAMPLE_QR.path} fill="#0B1626" /></svg>}
       </div>
       <p className="mt-3.5 text-center font-display font-bold tracking-widest text-lime">{reference}</p>
       <div className="kerb mt-4 h-6" />
