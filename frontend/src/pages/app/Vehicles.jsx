@@ -7,10 +7,10 @@ import { Button, Card, Confirm, Facts, PageHeader, Plate, Status } from '../../c
 import { VehicleForm } from '../../components/VehicleForm.jsx';
 import { useAction, useToast } from '../../context/ToastContext.jsx';
 import { useApi, useTitle } from '../../hooks/useApi.js';
-import { api } from '../../lib/api.js';
+import { api, API_URL } from '../../lib/api.js';
 import { covered, date, label, plate } from '../../lib/format.js';
 
-const Photo = ({ v, className }) => (v.has_image ? <img src={`/api/v1/vehicles/${v.id}/image?v=${new Date(v.updated_at).getTime()}`} alt={`${v.brand} ${v.model}`} className={`object-cover ${className}`} /> : <div className={`grid place-items-center bg-paper text-mist ${className}`}><CarFront className="size-12" strokeWidth={1.2} /></div>);
+const Photo = ({ v, className }) => (v.has_image ? <img src={`${API_URL}/vehicles/${v.id}/image?v=${new Date(v.updated_at).getTime()}`} crossOrigin="use-credentials" alt={`${v.brand} ${v.model}`} className={`object-cover ${className}`} /> : <div className={`grid place-items-center bg-paper text-mist ${className}`}><CarFront className="size-12" strokeWidth={1.2} /></div>);
 
 function useSaved(after) {
   const toast = useToast();

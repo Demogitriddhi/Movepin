@@ -1,6 +1,9 @@
 import axios from 'axios';
 
-export const http = axios.create({ baseURL: '/api/v1', withCredentials: true, timeout: 30_000, headers: { 'X-Requested-With': 'Movepin' } });
+/** VITE_API_URL is set when the API is on another domain. Without it, the API is on the same address as the site. */
+export const API_URL = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/+$/, '');
+
+export const http = axios.create({ baseURL: API_URL, withCredentials: true, timeout: 30_000, headers: { 'X-Requested-With': 'Movepin' } });
 
 /** Every failure reaches the UI as { status, code, message, fields, retryAfter }. */
 export class ApiError extends Error {

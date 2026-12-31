@@ -48,7 +48,7 @@ export function createApp() {
   // Before the JSON parser and CSRF guard: signed by Razorpay over the raw bytes, and sent without cookies.
   app.post('/api/v1/payments/webhook', express.raw({ type: '*/*', limit: '1mb' }), pub.webhook);
 
-  app.use('/api', globalLimit, cors({ origin: [...allowedOrigins], credentials: true, maxAge: 600 }), cookieParser(), express.json({ limit: '50kb' }), csrfGuard, (_req, res, next) => {
+  app.use('/api', globalLimit, cors({ origin: [...allowedOrigins], credentials: true, exposedHeaders: ['Content-Disposition'], maxAge: 600 }), cookieParser(), express.json({ limit: '50kb' }), csrfGuard, (_req, res, next) => {
     res.set('Cache-Control', 'private, no-store');
     next();
   });

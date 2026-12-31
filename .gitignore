@@ -3,6 +3,8 @@
 .env
 .env.*
 !.env.example
+# Public build settings only, no secrets
+!frontend/.env.production
 
 # Dependencies
 node_modules/
