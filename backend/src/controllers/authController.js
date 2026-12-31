@@ -1,9 +1,9 @@
 import { one, query, transaction } from '../config/db.js';
-import { COOKIE } from '../middleware/auth.js';
+import { COOKIE, LOGIN_COOKIE } from '../middleware/auth.js';
 import { byUser, record } from '../services/activityService.js';
 import * as account from '../services/accountService.js';
 import { cookieOptions, createSession, deleteAllSessions, deleteSession } from '../services/sessionService.js';
-import { consumeOtpToken, OTP_TIMING, otpWasRequested, verifyOtp } from '../services/otpService.js';
+import { consumeOtpToken, OTP_TIMING, TOKEN_MINUTES, otpWasRequested, verifyOtp } from '../services/otpService.js';
 import { AppError, badRequest, conflict } from '../utils/errors.js';
 import { signInMobile } from '../validators/common.js';
 
@@ -11,11 +11,6 @@ const PROFILE = ['id', 'full_name', 'display_name', 'email', 'email_verified_at'
 const FLAGS = ['notify_email', 'notify_sms', 'notify_whatsapp'];
 const present = (u) => Object.fromEntries(PROFILE.map((k) => [k, FLAGS.includes(k) ? Boolean(u[k]) : u[k]]));
 const load = (id) => one('SELECT * FROM users WHERE id = ?', [id]);
-
-async function signIn(req, res, id) {
-  const { token, cookie } = await createSession('user', id, req);
-  res.cookie(COOKIE.user, token, cookie);
-}
 
 async function findPlace(f) {
   const place = await one(
@@ -53,23 +48,30 @@ export async function verifyRegistrationOtp(req, res) {
   res.json({ verification_token: await verifyOtp('registration', req.valid.body.email, req.valid.body.otp) });
 }
 
-/** Step 3: creates the account. The person then logs in. */
+/** Step 3: creates the account and signs the person in. The email was just verified, so no login OTP is needed. */
 export async function register(req, res) {
   const { password, confirm_password: _confirmed, verification_token: token, ...f } = req.valid.body;
   const place = await findPlace(f);
   const hash = await account.hashPassword(password);
-  const insertId = await transaction(async (db) => {
+  const { insertId, session } = await transaction(async (db) => {
     if ((await consumeOtpToken('registration', token, db)) !== f.email) throw badRequest('Verify this email address first.', 'VERIFICATION_EXPIRED');
     const result = await query(
-      'INSERT INTO users (full_name, email, email_verified_at, mobile, alt_mobile, password_hash, address_line, city, state, pincode, state_id, city_id) VALUES (?,?,UTC_TIMESTAMP(),?,?,?,?,?,?,?,?,?)',
+      'INSERT INTO users (full_name, email, email_verified_at, mobile, alt_mobile, password_hash, address_line, city, state, pincode, state_id, city_id, last_login_at) VALUES (?,?,UTC_TIMESTAMP(),?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP())',
       [f.full_name, f.email, f.mobile, f.alt_mobile, hash, f.address_line, place.city, place.state, f.pincode, f.state_id, f.city_id], db);
-    return result.insertId;
+    return { insertId: result.insertId, session: await createSession('user', result.insertId, req, db) };
   });
   await record({ actorType: 'user', actorId: insertId, action: 'user.registered', entityType: 'user', entityId: insertId, ip: req.ip });
   const user = await load(insertId);
+  res.cookie(COOKIE.user, session.token, session.cookie);
   res.status(201).json({ message: 'Email verified successfully. Your account has been created.', user: present(user) });
 }
 
+/** a***@example.com: enough to recognise the inbox. */
+const mask = (email) => email.replace(/^(.)[^@]*/, '$1***');
+const otpSent = (res, token, email, message) =>
+  res.cookie(LOGIN_COOKIE, token, { ...cookieOptions, maxAge: TOKEN_MINUTES * 60_000 }).json({ otp_required: true, message, email: mask(email), ...OTP_TIMING });
+
+/** Checks the password, then emails an OTP. The session starts only in verifyLoginOtp. */
 export async function login(req, res) {
   const { identifier, password } = req.valid.body;
   const phone = signInMobile.safeParse(identifier);
@@ -77,9 +79,15 @@ export async function login(req, res) {
     ? await one('SELECT * FROM users WHERE mobile = ?', [phone.data])
     : await one('SELECT * FROM users WHERE email = ?', [identifier.toLowerCase()]);
   await account.authenticate('users', user, password);
-  await signIn(req, res, user.id);
-  await record({ actorType: 'user', actorId: user.id, action: 'user.login', entityType: 'user', entityId: user.id, ip: req.ip });
-  res.json({ user: present(user) });
+  otpSent(res, await account.sendLoginOtp(user), user.email, 'We sent a 6-digit OTP to your registered email address.');
+}
+export async function resendLoginOtp(req, res) {
+  const token = req.cookies?.[LOGIN_COOKIE];
+  otpSent(res, token, await account.resendLoginOtp(token), 'We sent a new OTP to your registered email address.');
+}
+export async function verifyLoginOtp(req, res) {
+  const { user, session } = await account.completeLogin(req.cookies?.[LOGIN_COOKIE], req.valid.body.otp, req);
+  res.clearCookie(LOGIN_COOKIE, cookieOptions).cookie(COOKIE.user, session.token, session.cookie).json({ user: present(user) });
 }
 
 export async function logout(req, res) {

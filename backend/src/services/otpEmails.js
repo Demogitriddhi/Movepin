@@ -10,6 +10,14 @@ export const sendRegistrationOtpEmail = (to, code) => sendMail({
   note: `${EXPIRY}\n\nIf you did not try to register, you can ignore this email. No account will be created.`,
 });
 
+export const sendLoginOtpEmail = (to, code) => sendMail({
+  to,
+  code,
+  subject: 'Your login OTP',
+  body: 'We received a request to log in to your account. Enter this OTP on the login page to continue.',
+  note: `${EXPIRY}\n\nIf you did not try to log in, someone may know your password. Do not share this OTP, and change your password as soon as you can.`,
+});
+
 export const sendPasswordResetOtpEmail = (to, code) => sendMail({
   to,
   code,

@@ -10,7 +10,7 @@ import { sendImage } from '../services/imageService.js';
 import * as payments from '../services/paymentService.js';
 import * as qrs from '../services/qrService.js';
 import { REPORTS, runReport, toCsv, toXlsx } from '../services/reportService.js';
-import { cookieOptions, createSession, deleteAllSessions, deleteSession } from '../services/sessionService.js';
+import { cookieOptions, deleteAllSessions, deleteSession } from '../services/sessionService.js';
 import { clearSettingsCache, getSettings, saveSettings, SETTINGS } from '../services/settingsService.js';
 import * as subs from '../services/subscriptionService.js';
 import * as vehicles from '../services/vehicleService.js';
@@ -21,13 +21,13 @@ import { withPrice } from '../utils/pricing.js';
 
 // ── Account ──
 const present = (a) => ({ id: a.id, full_name: a.full_name, email: a.email, role: a.role, permissions: permissionsOf(a.role) });
+/** Staff need no OTP. Who is staff is decided by the admin_users table alone, never by anything in the request. */
 export async function login(req, res) {
   const { email, password } = req.valid.body;
   const admin = await one('SELECT * FROM admin_users WHERE email = ?', [email]);
   await account.authenticate('admin_users', admin, password);
-  const { token, cookie } = await createSession('admin', admin.id, req);
-  await record({ actorType: 'admin', actorId: admin.id, action: 'admin.login', entityType: 'admin', entityId: admin.id, ip: req.ip });
-  res.cookie(COOKIE.admin, token, cookie).json({ admin: present(admin) });
+  const session = await account.openAdminSession(admin.id, req);
+  res.cookie(COOKIE.admin, session.token, session.cookie).json({ admin: present(admin) });
 }
 export async function logout(req, res) {
   await deleteSession(req.sessionId);

@@ -7,19 +7,32 @@ import { PageLoader } from '../components/feedback.jsx';
 function createAuth({ kind, base, loginPath, homePath }) {
   const Context = createContext(null);
   const useAuth = () => useContext(Context);
+  // StrictMode runs effects twice in development. Checks that overlap share one request; a later one asks the server again.
+  let checking = null;
+  const checkSession = () => {
+    checking ??= api.get(`${base}/me`).then((r) => r[kind]).finally(() => { checking = null; });
+    return checking;
+  };
 
   function Provider({ children }) {
     const [account, setAccount] = useState(undefined); // undefined = still checking
     useEffect(() => {
-      api.get(`${base}/me`).then((r) => setAccount(r[kind])).catch(() => setAccount(null));
+      let active = true;
+      // Being logged out is a normal answer here (401), so it only means "no account".
+      checkSession().then((found) => { if (active) setAccount(found); }).catch(() => { if (active) setAccount(null); });
       const ended = (e) => { if (e.detail === kind) setAccount(null); };
       window.addEventListener('session-ended', ended);
-      return () => window.removeEventListener('session-ended', ended);
+      return () => { active = false; window.removeEventListener('session-ended', ended); };
     }, []);
     const value = useMemo(() => ({
       account,
       setAccount,
-      login: async (body) => setAccount((await api.post(`${base}/login`, body))[kind]),
+      // Staff are signed in at once. Owners get no account here, only word that an OTP was sent; the login page handles it.
+      login: async (body) => {
+        const reply = await api.post(`${base}/login`, body);
+        if (reply[kind]) setAccount(reply[kind]);
+        return reply;
+      },
       logout: async () => { await api.post(`${base}/logout`).catch(() => {}); setAccount(null); },
       can: (p) => Boolean(account?.permissions?.some((x) => x === '*' || x === p)),
     }), [account]);

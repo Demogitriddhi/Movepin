@@ -37,6 +37,8 @@ api.post('/auth/register/resend-otp', limit.otpSendLimit, body(s.otpEmail), auth
 api.post('/auth/register/verify-otp', limit.otpVerifyLimit, body(s.otpCheck), auth.verifyRegistrationOtp);
 api.post('/auth/register', limit.registerLimit, body(s.register), auth.register);
 api.post('/auth/login', ...limit.loginLimit, body(s.login), auth.login);
+api.post('/auth/login/resend-otp', limit.otpSendLimit, auth.resendLoginOtp);
+api.post('/auth/login/verify-otp', limit.otpVerifyLimit, body(s.loginOtp), auth.verifyLoginOtp);
 api.post('/auth/forgot-password', limit.otpSendLimit, body(s.otpEmail), auth.forgotPassword);
 api.post('/auth/forgot-password/resend-otp', limit.otpSendLimit, body(s.otpEmail), auth.forgotPassword);
 api.post('/auth/forgot-password/verify-otp', limit.otpVerifyLimit, body(s.otpCheck), auth.verifyResetOtp);
