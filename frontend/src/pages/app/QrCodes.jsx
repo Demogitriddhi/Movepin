@@ -24,7 +24,7 @@ export function QrCodes() {
               <article key={q.id} className={`flex flex-col rounded-card border border-line p-5 ${q.status === 'replaced' ? 'bg-transparent' : 'bg-white'}`}>
                 <div className="flex items-start justify-between gap-3"><Plate value={q.registration_number} /><Status value={q.status} /></div>
                 {q.status === 'replaced' ? <p className="mt-3 text-muted">{q.reference} was replaced on {date(q.replaced_at)}. It no longer works.</p> : <>
-                  {covered(q) ? <img src={`${API_URL}/qr-codes/${q.id}/image.png`} crossOrigin="use-credentials" alt={`QR code for ${q.registration_number}`} loading="lazy" className={`mx-auto my-4 size-44 ${q.status === 'active' ? '' : 'opacity-30'}`} />
+                  {covered(q) ? <img src={`${API_URL}/qr-codes/${q.id}/image`} crossOrigin="use-credentials" alt={`QR code for ${q.registration_number}`} loading="lazy" className={`mx-auto my-4 size-44 ${q.status === 'active' ? '' : 'opacity-30'}`} />
                     : <div className="mx-auto my-4 grid size-44 place-items-center rounded-xl bg-paper p-4 text-center text-sm text-muted">Renew the subscription to use this code again.</div>}
                   <p className="mb-4 text-center text-sm text-muted">{q.reference}, scanned {number(q.scan_count)} times</p>
                   {!covered(q) && <Button className="mb-2.5" variant="primary" to={`/app/vehicles/${q.vehicle_id}`}>Renew</Button>}
@@ -49,7 +49,7 @@ function QrDetail({ id, onClose, onReplaced }) {
         <Loaded state={state}>
           {({ qr: q }) => (
             <div className="grid gap-7 md:grid-cols-[auto_1fr]">
-              <div className="flex justify-center"><QrCard unavailable={q.status === 'replaced' ? 'This code was replaced.' : !covered(q) && 'Renew the subscription to use this code again.'} image={`${API_URL}/qr-codes/${q.id}/image.png`} reference={q.reference} /></div>
+              <div className="flex justify-center"><QrCard unavailable={q.status === 'replaced' ? 'This code was replaced.' : !covered(q) && 'Renew the subscription to use this code again.'} image={`${API_URL}/qr-codes/${q.id}/image`} reference={q.reference} /></div>
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center gap-3"><Plate value={q.registration_number} /><Status value={q.status} /></div>
                 <Facts items={[['Reference', q.reference], ['Issued', date(q.created_at)], ['Valid until', date(q.expires_at)], ['Scans', number(q.scan_count)], ['Last scan', dateTime(q.last_scanned_at)]]} />
@@ -57,7 +57,7 @@ function QrDetail({ id, onClose, onReplaced }) {
                 {q.status !== 'replaced' && covered(q) && <>
                   <div className="grid gap-2.5 sm:grid-cols-2">
                     <Button variant="primary" icon={FileText} busy={busy === 'pdf'} onClick={() => run('pdf', () => download(`/qr-codes/${q.id}/card.pdf`, { download: 1 }))}>Card as PDF</Button>
-                    <Button variant="outline" icon={Download} busy={busy === 'png'} onClick={() => run('png', () => download(`/qr-codes/${q.id}/image.png`, { download: 1 }))}>Code as PNG</Button>
+                    <Button variant="outline" icon={Download} busy={busy === 'png'} onClick={() => run('png', () => download(`/qr-codes/${q.id}/image`, { download: 1 }))}>Code as PNG</Button>
                     <Button variant="outline" icon={Copy} onClick={() => run('copy', () => navigator.clipboard.writeText(q.scan_url), 'Link copied')}>Copy scan link</Button>
                     {q.status !== 'suspended' && <Button variant="outline" icon={Power} busy={busy === 'toggle'} onClick={async () => { const on = q.status === 'active'; await run('toggle', () => api.post(`/qr-codes/${q.id}/${on ? 'deactivate' : 'activate'}`), on ? 'QR code switched off' : 'QR code switched on'); state.reload(); }}>{q.status === 'active' ? 'Switch off' : 'Switch on'}</Button>}
                   </div>

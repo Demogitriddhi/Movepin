@@ -49,7 +49,7 @@ describe('scan', { concurrency: 6 }, () => {
     assert.equal((await t.client().get(`/public/qr/${token}`)).status, 410);
     assert.equal((await t.client().get(`/public/qr/${next}`)).status, 200);
     assert.equal((await u.post(`/qr-codes/${qr.id}/activate`)).body.error.code, 'QR_REPLACED');
-    assert.equal((await u.get(`/qr-codes/${qr.id}/image.png`)).status, 409);
+    assert.equal((await u.get(`/qr-codes/${qr.id}/image`)).status, 409);
     const second = (await u.post(`/qr-codes/${fresh.id}/regenerate`)).body.qr;
     assert.equal((await u.post(`/qr-codes/${second.id}/regenerate`)).body.error.code, 'REGENERATION_LIMIT');
     const orders = await t.db.query('SELECT qr_code_id FROM courier_orders WHERE vehicle_id = ?', [v.id]);
@@ -58,9 +58,14 @@ describe('scan', { concurrency: 6 }, () => {
 
   test('PNG and PDF downloads', async () => {
     const { u, qr } = await owned();
-    const png = await u.get(`/qr-codes/${qr.id}/image.png?download=1`);
+    const png = await u.get(`/qr-codes/${qr.id}/image?download=1`);
     assert.equal(png.body.subarray(1, 4).toString(), 'PNG');
     assert.match(png.headers.get('content-disposition'), /attachment/);
+    // The site is on another origin and sends the session cookie, so a wildcard would be refused.
+    const shown = await u.get(`/qr-codes/${qr.id}/image`, { Origin: 'http://localhost:5173' });
+    assert.equal(shown.headers.get('content-type'), 'image/png');
+    assert.equal(shown.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+    assert.equal(shown.headers.get('access-control-allow-credentials'), 'true');
     const pdf = await u.get(`/qr-codes/${qr.id}/card.pdf`);
     assert.equal(pdf.body.subarray(0, 4).toString(), '%PDF');
   });

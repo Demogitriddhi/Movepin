@@ -136,7 +136,7 @@ test('expiry is automatic, keeps all records, locks paid features, and renewal s
   await expire(v);
   assert.equal((await sub(v)).status, 'expired');
   assert.equal((await t.client().get(`/public/qr/${token}`)).status, 403);
-  for (const call of [u.get(`/qr-codes/${qr.id}/image.png`), u.get(`/qr-codes/${qr.id}/card.pdf`), u.post(`/qr-codes/${qr.id}/regenerate`), u.post(`/qr-codes/${qr.id}/activate`), u.post('/courier-orders', { vehicle_id: v.id })]) {
+  for (const call of [u.get(`/qr-codes/${qr.id}/image`), u.get(`/qr-codes/${qr.id}/card.pdf`), u.post(`/qr-codes/${qr.id}/regenerate`), u.post(`/qr-codes/${qr.id}/activate`), u.post('/courier-orders', { vehicle_id: v.id })]) {
     assert.equal((await call).body.error?.code ?? 'binary', 'SUBSCRIPTION_REQUIRED');
   }
   assert.equal((await u.get('/payments')).body.total, 1, 'history is kept');
