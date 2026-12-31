@@ -26,7 +26,7 @@ test('another owner cannot read or change anything', async () => {
   const { insertId } = await t.db.query("INSERT INTO contact_requests (user_id, vehicle_id, qr_code_id, request_type, message, status_token_hash) VALUES (?,?,?,'message','hi there',?)", [a.id, v.id, deal.qr.id, 'f'.repeat(64)]);
   const tries = [
     b.get(`/vehicles/${v.id}`), b.patch(`/vehicles/${v.id}`, { colour: 'Black' }), b.del(`/vehicles/${v.id}`), b.post(`/vehicles/${v.id}/deactivate`),
-    b.get(`/qr-codes/${deal.qr.id}`), b.get(`/qr-codes/${deal.qr.id}/image.png`), b.get(`/qr-codes/${deal.qr.id}/card.pdf`),
+    b.get(`/qr-codes/${deal.qr.id}`), b.get(`/qr-codes/${deal.qr.id}/image`), b.get(`/qr-codes/${deal.qr.id}/card.pdf`),
     b.post(`/qr-codes/${deal.qr.id}/deactivate`), b.post(`/qr-codes/${deal.qr.id}/regenerate`), b.post('/qr-codes', { vehicle_id: v.id }),
     b.get(`/payments/${deal.order.payment_id}`), b.post(`/payments/${deal.order.payment_id}/refresh`), b.post('/payments/orders', { vehicle_id: v.id, plan_id: plan }), b.post('/payments/verify', deal.proof),
     b.post(`/subscriptions/${sub.id}/cancel`), b.get(`/courier-orders/${courier.id}`), b.post('/courier-orders', { vehicle_id: v.id }),

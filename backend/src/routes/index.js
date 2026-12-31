@@ -134,7 +134,8 @@ o.post('/payments/:id/cancel', limit.paymentLimit, id, owner.cancelPayment);
 o.get('/qr-codes', owner.listQrs);
 o.post('/qr-codes', body(s.vehicleRef), owner.generateQr);
 o.get('/qr-codes/:id', id, owner.getQr);
-o.get('/qr-codes/:id/image.png', limit.heavyLimit, id, owner.qrImage);
+// No .png in the address: Hostinger's CDN rewrites image addresses and replaces the CORS headers with a wildcard.
+o.get('/qr-codes/:id/image', limit.heavyLimit, id, owner.qrImage);
 o.get('/qr-codes/:id/card.pdf', limit.heavyLimit, id, owner.qrCard);
 o.post('/qr-codes/:id/activate', id, owner.activateQr);
 o.post('/qr-codes/:id/deactivate', id, owner.deactivateQr);

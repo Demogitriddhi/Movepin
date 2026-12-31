@@ -62,7 +62,7 @@ Scanner names, phones, IP hashes and user agents are erased after `privacy.reten
 | vehicles | CRUD, activate, deactivate, image (PUT/GET/DELETE) |
 | subscriptions | list, cancel |
 | payments | orders, verify, webhook, list, detail, refresh |
-| qr-codes | list, generate, detail, image.png, card.pdf, activate, deactivate, regenerate |
+| qr-codes | list, generate, detail, image, card.pdf, activate, deactivate, regenerate |
 | contact-requests | list, update status, block sender |
 | notifications, scans, dashboard | feeds and overview |
 | courier-orders | list, detail, create |
