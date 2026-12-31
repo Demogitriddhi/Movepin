@@ -49,16 +49,16 @@ const LEGEND = 'float-left mb-5 w-full font-display text-2xl font-bold text-navy
 
 export function Register() {
   useTitle('Create an account');
-  const navigate = useNavigate();
+  const { setAccount } = userAuth.useAuth();
   const toast = useToast();
   const [sent, setSent] = useState(null);
   // Kept after a correct OTP: if creating the account then fails, the person does not need another code.
   const verified = useRef(null);
   const create = async (v) => {
     try {
-      const { message } = await api.post('/auth/register', { ...v, verification_token: verified.current.token });
+      const { message, user } = await api.post('/auth/register', { ...v, verification_token: verified.current.token });
       toast(message);
-      navigate('/login');
+      setAccount(user); // The server has signed the person in, so this page now gives way to the dashboard.
     } catch (error) {
       if (error.code === 'VERIFICATION_EXPIRED') verified.current = null;
       throw error;
@@ -122,8 +122,21 @@ export function Register() {
 
 export function Login() {
   useTitle('Log in');
-  const { login } = userAuth.useAuth();
-  const form = useForm({ identifier: '', password: '' }, { rules: { identifier: rules.identifier, password: rules.required('Password') }, submit: login });
+  const { login, setAccount } = userAuth.useAuth();
+  const [sent, setSent] = useState(null);
+  const form = useForm({ identifier: '', password: '' }, {
+    rules: { identifier: rules.identifier, password: rules.required('Password') },
+    submit: async (v) => { setSent(await login(v)); form.set('password', ''); },
+  });
+  if (sent) {
+    return (
+      <AuthPanel title="Verify your login">
+        <OtpForm email={sent.email} sent={sent} onBack={() => setSent(null)} backLabel="Back to login"
+          onVerify={async (otp) => setAccount((await api.post('/auth/login/verify-otp', { otp })).user)}
+          onResend={() => api.post('/auth/login/resend-otp')} />
+      </AuthPanel>
+    );
+  }
   return (
     <div className="mx-auto grid max-w-6xl items-start gap-x-20 gap-y-6 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-20">
       <div className="max-lg:mx-auto max-lg:w-full max-lg:max-w-md">

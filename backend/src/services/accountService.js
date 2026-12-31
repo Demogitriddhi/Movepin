@@ -5,9 +5,10 @@ import { AppError, badRequest, forbidden, unavailable } from '../utils/errors.js
 import { randomToken, sha256 } from '../utils/crypto.js';
 import { minutesFromNow } from '../utils/dates.js';
 import { mailAvailable, sendMail } from './mailService.js';
-import { sendPasswordResetOtpEmail, sendRegistrationOtpEmail } from './otpEmails.js';
-import { cancelOtp, consumeOtpToken, issueOtp } from './otpService.js';
-import { deleteAllSessions } from './sessionService.js';
+import { record } from './activityService.js';
+import { sendLoginOtpEmail, sendPasswordResetOtpEmail, sendRegistrationOtpEmail } from './otpEmails.js';
+import { cancelOtp, consumeOtpToken, finishLogin, issueOtp, loginEmail } from './otpService.js';
+import { createSession, deleteAllSessions } from './sessionService.js';
 import { log } from '../utils/logger.js';
 import { isTest } from '../config/env.js';
 
@@ -32,7 +33,7 @@ export async function authenticate(table, account, password) {
     throw wrong;
   }
   if (account.status !== 'active') throw forbidden('This account is not active. Please contact support.', 'ACCOUNT_DISABLED');
-  await query(`UPDATE ${table} SET failed_logins = 0, locked_until = NULL, last_login_at = UTC_TIMESTAMP() WHERE id = ?`, [account.id]);
+  await query(`UPDATE ${table} SET failed_logins = 0, locked_until = NULL WHERE id = ?`, [account.id]);
 }
 
 export async function changePassword(type, id, current, next, sessionId) {
@@ -59,16 +60,55 @@ export async function sendTokenEmail(user, purpose) {
 }
 
 /** Waits for the email, so the person learns at once if it could not be sent. */
-export async function sendRegistrationOtp(email) {
-  const code = await issueOtp('registration', email);
+async function sendOtp(purpose, email, send, login) {
+  const code = await issueOtp(purpose, email, login);
   try {
-    await sendRegistrationOtpEmail(email, code);
+    await send(email, code);
   } catch (error) {
-    log.error('registration OTP email failed', { error });
-    await cancelOtp('registration', email, code);
+    log.error('OTP email failed', { purpose, error });
+    await cancelOtp(purpose, email, code);
     throw unavailable('We could not send the OTP email. Please try again in a few minutes.', 'EMAIL_FAILED');
   }
 }
+export const sendRegistrationOtp = (email) => sendOtp('registration', email, sendRegistrationOtpEmail);
+
+/** After a correct password: emails a code and returns the token that ties it to this account and this browser. */
+export async function sendLoginOtp(user) {
+  const token = `${user.id}.${randomToken(32)}`;
+  await sendOtp('login', user.email, sendLoginOtpEmail, { token });
+  return token;
+}
+
+/** The account may have been suspended, or given another email, since the password was checked. */
+async function loginUser(token, email, db) {
+  const user = await one("SELECT * FROM users WHERE id = ? AND email = ? AND status = 'active'", [Number(token.split('.')[0]), email], db);
+  if (!user) throw forbidden('This account is not active. Please contact support.', 'ACCOUNT_DISABLED');
+  return user;
+}
+
+export async function resendLoginOtp(token) {
+  const email = await loginEmail('login', token);
+  await loginUser(token, email);
+  await sendOtp('login', email, sendLoginOtpEmail, { token, resend: true });
+  return email;
+}
+
+async function openSession(type, id, req, db) {
+  await query(`UPDATE ${type === 'admin' ? 'admin_users' : 'users'} SET last_login_at = UTC_TIMESTAMP() WHERE id = ?`, [id], db);
+  const session = await createSession(type, id, req, db);
+  await record({ actorType: type, actorId: id, action: `${type}.login`, entityType: type, entityId: id, ip: req.ip }, db);
+  return session;
+}
+
+/** An owner is signed in only here, after a correct code. */
+export const completeLogin = (token, code, req) =>
+  finishLogin('login', token, code, async (email, db) => {
+    const user = await loginUser(token, email, db);
+    return { user, session: await openSession('user', user.id, req, db) };
+  });
+
+/** Staff log in with their password alone. Call it only after `authenticate` has accepted a row of admin_users. */
+export const openAdminSession = (id, req) => transaction((db) => openSession('admin', id, req, db));
 
 /** Unknown addresses get a code too, but no email: limits, errors and replies then look the same for everyone. */
 export async function sendPasswordResetOtp(email) {

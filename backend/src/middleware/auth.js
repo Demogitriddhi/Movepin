@@ -4,6 +4,8 @@ import { findSession } from '../services/sessionService.js';
 import { forbidden, unauthorized } from '../utils/errors.js';
 
 export const COOKIE = isProd ? { user: '__Host-pn_user', admin: '__Host-pn_admin' } : { user: 'pn_user', admin: 'pn_admin' };
+/** Set after an owner's correct password. It only allows entering the emailed OTP, and never opens a protected route. */
+export const LOGIN_COOKIE = `${COOKIE.user}_login`;
 
 export async function requireUser(req, _res, next) {
   const session = await findSession('user', req.cookies?.[COOKIE.user]);

@@ -26,7 +26,7 @@ Razorpay webhooks ────────────────▶│  └─
 | admin_users | Staff, separate from users | unique email; role |
 | auth_sessions | Hashed login sessions for both kinds of account | unique token_hash |
 | auth_tokens | Hashed single-use email confirmation tokens | unique token_hash; FK user |
-| email_otps | Hashed OTPs for registration and password reset, with attempt and resend limits | unique (purpose, email), token_hash |
+| email_otps | Hashed OTPs for registration, password reset and login, with attempt and resend limits | unique (purpose, email), token_hash |
 | vehicles | Many per user | FK user; unique live registration |
 | subscription_plans | Admin-controlled base price, GST rate and term in days | unique code |
 | subscriptions | One per vehicle, extended on renewal | unique vehicle; FK user, plan |
@@ -58,7 +58,7 @@ Scanner names, phones, IP hashes and user agents are erased after `privacy.reten
 
 | Group | Endpoints |
 |---|---|
-| auth | register (request-otp, resend-otp, verify-otp, then register), login, logout, logout-all, forgot-password (resend-otp, verify-otp), reset-password, verify-email, resend-verification, me (GET/PATCH), preferences, change-password |
+| auth | register (request-otp, resend-otp, verify-otp, then register), login (then login/verify-otp, login/resend-otp), logout, logout-all, forgot-password (resend-otp, verify-otp), reset-password, verify-email, resend-verification, me (GET/PATCH), preferences, change-password |
 | vehicles | CRUD, activate, deactivate, image (PUT/GET/DELETE) |
 | subscriptions | list, cancel |
 | payments | orders, verify, webhook, list, detail, refresh |
@@ -67,16 +67,17 @@ Scanner names, phones, IP hashes and user agents are erased after `privacy.reten
 | notifications, scans, dashboard | feeds and overview |
 | courier-orders | list, detail, create |
 | public | config, plans, qr/:token, qr/:token/requests, qr/:token/call, requests/:token, cancel |
-| admin | auth, overview, users, vehicles, qr-codes, plans, subscriptions, payments, courier-orders, contact-requests, scans, notifications, activity, reports, settings |
+| admin | auth (login, logout, me, change-password), overview, users, vehicles, qr-codes, plans, subscriptions, payments, courier-orders, contact-requests, scans, notifications, activity, reports, settings |
 
 ## 5. Authentication and authorization
 
-1. Login issues a random 256-bit session token in an `HttpOnly`, `SameSite=Lax`, `Secure` cookie. Only its SHA-256 hash is stored, so logout, suspension and password change revoke access immediately.
-2. Owners and admins use different tables, cookies and middleware. An owner session is never accepted on `/admin`.
-3. State-changing requests need an allowed `Origin` and a custom header (CSRF defence).
-4. Every owner query is scoped by `user_id` in SQL. Someone else's record returns 404, not 403.
-5. Admin roles map to permissions: `super_admin` (all), `operations`, `finance`, `support` (read-only).
-6. Five failed logins lock an account for 15 minutes, on top of IP rate limits.
+1. Staff log in with email and password alone. An owner login has two steps: a correct password emails a 6-digit OTP and sets a short-lived `HttpOnly` cookie that ties the login to that account and browser; it opens no protected route. A session exists only after the OTP is verified. Registration verifies the email with an OTP too, so it signs the person in directly. An OTP lasts 5 minutes, works once and allows 5 wrong tries. Resending waits 60 seconds, and an address gets at most 5 codes an hour; completed logins do not count.
+2. A completed login of either kind issues a random 256-bit session token in an `HttpOnly`, `SameSite=Lax`, `Secure` cookie. Only its SHA-256 hash is stored, so logout, suspension and password change revoke access immediately.
+3. Owners and admins use different tables, cookies and middleware. An owner session is never accepted on `/admin`.
+4. State-changing requests need an allowed `Origin` and a custom header (CSRF defence).
+5. Every owner query is scoped by `user_id` in SQL. Someone else's record returns 404, not 403.
+6. Admin roles map to permissions: `super_admin` (all), `operations`, `finance`, `support` (read-only).
+7. Five failed logins lock an account for 15 minutes, on top of IP rate limits.
 
 ## 6. Payment flow
 

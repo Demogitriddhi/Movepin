@@ -71,15 +71,19 @@ export async function boot(name) {
 
   /** A browser: its own cookies and its own IP address, so rate limits do not leak between tests. */
   function client(address = `10.0.${ip >> 8}.${(ip += 1) & 255}`) {
-    let cookie = '';
+    const jar = new Map();
+    const cookies = () => [...jar].map((pair) => pair.join('=')).join('; ');
     const send = async (method, url, body, headers = {}) => {
       const form = body instanceof FormData;
       const res = await fetch(base + url, {
         method,
-        headers: { 'X-Requested-With': 'Movepin', 'X-Forwarded-For': address, ...(cookie && { Cookie: cookie }), ...(body && !form && { 'Content-Type': 'application/json' }), ...headers },
+        headers: { 'X-Requested-With': 'Movepin', 'X-Forwarded-For': address, ...(jar.size && { Cookie: cookies() }), ...(body && !form && { 'Content-Type': 'application/json' }), ...headers },
         body: form || typeof body === 'string' ? body : body && JSON.stringify(body),
       });
-      for (const c of res.headers.getSetCookie()) cookie = c.split(';')[0];
+      for (const c of res.headers.getSetCookie()) {
+        const [, name, value] = /^([^=]+)=([^;]*)/.exec(c);
+        if (value) jar.set(name, value); else jar.delete(name);
+      }
       const type = res.headers.get('content-type') ?? '';
       const data = type.includes('json') ? await res.json() : Buffer.from(await res.arrayBuffer());
       return { status: res.status, body: data, headers: res.headers };
@@ -91,8 +95,8 @@ export async function boot(name) {
       patch: (u, b) => send('PATCH', u, b),
       put: (u, b) => send('PUT', u, b),
       del: (u) => send('DELETE', u),
-      cookie: () => cookie,
-      useCookie: (c) => { cookie = c; },
+      cookie: cookies,
+      useCookie: (c) => { jar.clear(); for (const pair of c.split('; ')) jar.set(pair.slice(0, pair.indexOf('=')), pair.slice(pair.indexOf('=') + 1)); },
     };
   }
 
@@ -124,13 +128,18 @@ export async function boot(name) {
     if (checked.status !== 200) return checked;
     return c.post('/auth/register', { ...details, verification_token: checked.body.verification_token });
   };
+  /** A whole owner login: the password, then the emailed OTP. Returns the first step that fails. */
+  const login = async (c, details) => {
+    const asked = await c.post('/auth/login', { identifier: details.email, ...details });
+    if (asked.status !== 200) return asked;
+    const { email } = details.email ? details : await db.one('SELECT email FROM users WHERE mobile = ?', [details.identifier.slice(-10)]);
+    return c.post('/auth/login/verify-otp', { otp: await otpFor(email) });
+  };
   const newUser = async (over) => {
     const c = client();
     const details = person(over);
     const res = await register(details, c);
     if (res.status !== 201) throw new Error(JSON.stringify(res.body));
-    const login = await c.post('/auth/login', { identifier: details.email, password: details.password });
-    if (login.status !== 200) throw new Error(JSON.stringify(login.body));
     return { ...c, details, id: res.body.user.id };
   };
   const newVehicle = async (user, over = {}) => {
@@ -190,5 +199,5 @@ export async function boot(name) {
     await db.pool.end();
     await fs.rm(storage, { recursive: true, force: true });
   };
-  return { base, db, rzp: rzp.state, storage, client, person, otpFor, register, newUser, newVehicle, newAdmin, newPlan, customerPays, webhook, buy, scanAndWait, close };
+  return { base, db, rzp: rzp.state, storage, client, person, otpFor, register, login, newUser, newVehicle, newAdmin, newPlan, customerPays, webhook, buy, scanAndWait, close };
 }
