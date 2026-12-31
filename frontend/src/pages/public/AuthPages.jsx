@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ContactFields, RegisterAddressFields } from '../../components/AddressFields.jsx';
+import { BarrierGate } from '../../components/BarrierGate.jsx';
+import { CourierEnvelope } from '../../components/CourierEnvelope.jsx';
+import { KeyCutting } from '../../components/KeyCutting.jsx';
 import { FormMessage, Notice, PageLoader } from '../../components/feedback.jsx';
 import { OtpForm } from '../../components/OtpForm.jsx';
 import { Button, Input } from '../../components/ui.jsx';
@@ -29,6 +32,20 @@ const requestOtp = async (url, body) => {
     return { message: 'An OTP was already sent. Enter it below, or request a new one when the countdown ends.', resend_after: error.retryAfter };
   }
 };
+
+/** Heading and envelope on the left, the form on the right. */
+const RegisterPage = ({ title, note, values, children }) => (
+  <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-8 px-4 py-10 sm:px-6 lg:grid-cols-[22rem_1fr] lg:py-16">
+    <div className="lg:sticky lg:top-10 lg:self-start">
+      <h1 className="text-[clamp(2.6rem,6vw,3.75rem)] leading-none">{title}</h1>
+      {note && <p className="mt-4 text-lg text-muted">{note}</p>}
+      <CourierEnvelope values={values} className="mt-10 hidden lg:block" />
+    </div>
+    <div className="min-w-0">{children}</div>
+  </div>
+);
+const SECTION = 'min-w-0 rounded-card border border-line bg-white p-5 sm:p-8';
+const LEGEND = 'float-left mb-5 w-full font-display text-2xl font-bold text-navy';
 
 export function Register() {
   useTitle('Create an account');
@@ -69,18 +86,19 @@ export function Register() {
   };
   if (sent) {
     return (
-      <AuthPanel title="Verify your email">
-        <OtpForm email={form.values.email} sent={sent} onVerify={verify} onBack={() => setSent(null)} backLabel="Change details"
-          onResend={() => { verified.current = null; return api.post('/auth/register/resend-otp', { email: form.values.email }); }} />
-      </AuthPanel>
+      <RegisterPage title="Verify your email" values={form.values}>
+        <div className={`${SECTION} max-w-lg`}><OtpForm email={form.values.email} sent={sent} onVerify={verify} onBack={() => setSent(null)} backLabel="Change details"
+          onResend={() => { verified.current = null; return api.post('/auth/register/resend-otp', { email: form.values.email }); }} /></div>
+      </RegisterPage>
     );
   }
   return (
-    <AuthPanel wide title="Create an account" note={<>Already registered? <Link className={link} to="/login">Log in</Link></>}>
-      <form onSubmit={form.onSubmit} noValidate className="space-y-8">
+    <RegisterPage title="Create an account" values={form.values} note={<>Already registered? <Link className={link} to="/login">Log in</Link></>}>
+      <form onSubmit={form.onSubmit} noValidate className="space-y-5">
         <p className="text-sm text-muted">Fields marked <span className="text-bad">*</span> are required.</p>
         <FormMessage>{form.message}</FormMessage>
-        <fieldset className="space-y-5"><legend className="mb-4 font-display text-xl font-bold text-navy">About you</legend>
+        <fieldset className={SECTION}><legend className={LEGEND}>About you</legend>
+          <div className="clear-both space-y-5">
           <div className="grid gap-5 sm:grid-cols-2">
             <Input label="Full name" autoComplete="name" maxLength={120} {...form.field('full_name')} />
             <Input label="Email" type="email" autoComplete="email" maxLength={190} {...form.field('email')} />
@@ -90,11 +108,15 @@ export function Register() {
             <Input label="Password" type="password" autoComplete="new-password" hint={PASSWORD_HINT} {...form.field('password')} />
             <Input label="Confirm password" type="password" autoComplete="new-password" {...form.field('confirm_password')} error={confirmError(form, MISMATCH)} />
           </div>
+          </div>
         </fieldset>
-        <fieldset><legend className="mb-4 font-display text-xl font-bold text-navy">Where to send your card</legend><RegisterAddressFields form={form} /></fieldset>
+        <fieldset className={SECTION}><legend className={LEGEND}>Where to send your card</legend>
+          <div className="clear-both"><RegisterAddressFields form={form} /></div>
+          <CourierEnvelope values={form.values} className="mx-auto mt-9 lg:hidden" />
+        </fieldset>
         <Button type="submit" size="lg" variant="primary" className="w-full" busy={form.busy}>Create account</Button>
       </form>
-    </AuthPanel>
+    </RegisterPage>
   );
 }
 
@@ -103,17 +125,34 @@ export function Login() {
   const { login } = userAuth.useAuth();
   const form = useForm({ identifier: '', password: '' }, { rules: { identifier: rules.identifier, password: rules.required('Password') }, submit: login });
   return (
-    <AuthPanel title="Log in" note={<>New here? <Link className={link} to="/register">Create an account</Link></>}>
-      <form onSubmit={form.onSubmit} noValidate className="space-y-5">
+    <div className="mx-auto grid max-w-6xl items-start gap-x-20 gap-y-6 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-20">
+      <div className="max-lg:mx-auto max-lg:w-full max-lg:max-w-md">
+        <h1 className="text-[clamp(2.6rem,6vw,4.25rem)] leading-none">Log in</h1>
+        <p className="mt-3 text-lg text-muted">New here? <Link className={link} to="/register">Create an account</Link></p>
+        <BarrierGate steps={Number(Boolean(form.values.identifier)) + Number(Boolean(form.values.password))} go={form.busy} className="mt-2 lg:mt-6" />
+      </div>
+      <form onSubmit={form.onSubmit} noValidate className={`${SECTION} space-y-5 max-lg:mx-auto max-lg:w-full max-lg:max-w-md`}>
         <FormMessage>{form.message}</FormMessage>
         <Input label="Email or mobile number" autoComplete="username" {...form.field('identifier')} />
         <Input label="Password" type="password" autoComplete="current-password" {...form.field('password')} />
         <Button type="submit" size="lg" variant="primary" className="w-full" busy={form.busy}>Log in</Button>
         <p className="text-center"><Link className={link} to="/forgot-password">Forgot your password?</Link></p>
       </form>
-    </AuthPanel>
+    </div>
   );
 }
+
+/** The three steps of a password reset share one layout; the key is cut a little further at each. */
+const ResetPage = ({ title, note, cuts, go, children }) => (
+  <div className="mx-auto grid max-w-6xl items-start gap-x-20 gap-y-7 px-4 py-10 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:py-20">
+    <div className="max-lg:mx-auto max-lg:w-full max-lg:max-w-md">
+      <h1 className="text-[clamp(2.6rem,6vw,4.25rem)] leading-none">{title}</h1>
+      {note && <p className="mt-3 text-lg text-muted">{note}</p>}
+      <KeyCutting cuts={cuts} go={go} className="mt-6 lg:mt-12" />
+    </div>
+    <div className={`${SECTION} max-lg:mx-auto max-lg:w-full max-lg:max-w-md`}>{children}</div>
+  </div>
+);
 
 export function ForgotPassword() {
   useTitle('Reset your password');
@@ -124,21 +163,21 @@ export function ForgotPassword() {
   if (token) return <NewPassword token={token} onRestart={() => { setToken(null); setSent(null); }} />;
   if (sent) {
     return (
-      <AuthPanel title="Enter the OTP">
+      <ResetPage title="Enter the OTP" cuts={2}>
         <OtpForm email={email} sent={sent} onBack={() => setSent(null)} backLabel="Change email"
           onVerify={async (otp) => setToken((await api.post('/auth/forgot-password/verify-otp', { email, otp })).reset_token)}
           onResend={() => api.post('/auth/forgot-password/resend-otp', { email })} />
-      </AuthPanel>
+      </ResetPage>
     );
   }
   return (
-    <AuthPanel title="Reset your password" note="Enter the email address you registered with.">
+    <ResetPage title="Reset your password" note="Enter the email address you registered with." cuts={email ? 1 : 0}>
       <form onSubmit={form.onSubmit} noValidate className="space-y-5">
         <FormMessage>{form.message}</FormMessage>
         <Input label="Email" type="email" autoComplete="email" {...form.field('email')} />
         <Button type="submit" size="lg" variant="primary" className="w-full" busy={form.busy}>Submit</Button>
       </form>
-    </AuthPanel>
+    </ResetPage>
   );
 }
 
@@ -156,8 +195,9 @@ function NewPassword({ token, onRestart }) {
       navigate('/login');
     },
   });
+  const { password, confirm_password: confirmed } = form.values;
   return (
-    <AuthPanel title="Choose a new password">
+    <ResetPage title="Choose a new password" cuts={3 + Number(Boolean(password)) + Number(Boolean(password) && password === confirmed)} go={form.busy}>
       <form onSubmit={form.onSubmit} noValidate className="space-y-5">
         <FormMessage>{form.message}</FormMessage>
         <Input label="New password" type="password" autoComplete="new-password" hint={PASSWORD_HINT} {...form.field('password')} />
@@ -165,7 +205,7 @@ function NewPassword({ token, onRestart }) {
         <Button type="submit" size="lg" variant="primary" className="w-full" busy={form.busy}>Submit</Button>
         <p className="text-center"><button type="button" className={link} onClick={onRestart}>Request a new OTP</button></p>
       </form>
-    </AuthPanel>
+    </ResetPage>
   );
 }
 
