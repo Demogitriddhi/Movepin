@@ -123,7 +123,7 @@ export async function settlePayment(remote) {
       type: 'payment',
       title: `Payment received for ${vehicle.registration_number}`,
       body: `We received ${rupees(payment.amount_paise)}. Your subscription is active until ${formatDate(end)}.${created ? ' Your QR code is ready and your card will be couriered to your registered address.' : ''}`,
-      link: `/app/vehicles/${vehicle.id}`,
+      link: `/dashboard/vehicles/${vehicle.id}`,
       dedupe: `payment:${payment.id}:paid`,
     });
     return { payment };

@@ -24,7 +24,7 @@ export function AdminReports() {
     <>
       <PageHeader title="Reports" note="The preview shows the first 50 rows. Exports include up to 50,000."><Button variant="outline" icon={Download} busy={busy === 'csv'} onClick={() => save('csv')}>CSV</Button><Button variant="primary" icon={Download} busy={busy === 'xlsx'} onClick={() => save('xlsx')}>Excel</Button></PageHeader>
       <div className="mb-5 flex flex-wrap items-end gap-3">
-        <div role="tablist" className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-white p-1">{REPORTS.filter(([, , p]) => !p || can(p)).map(([key, text]) => <button key={key} role="tab" aria-selected={name === key} onClick={() => setName(key)} className={`min-h-10 rounded-lg px-4 font-semibold ${name === key ? 'bg-navy text-white' : 'text-navy hover:bg-paper'}`}>{text}</button>)}</div>
+        <div role="tablist" className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-white p-1">{REPORTS.filter(([, , p]) => !p || can(p)).map(([key, text]) => <button key={key} role="tab" aria-selected={name === key} onClick={() => setName(key)} className={`min-h-10 rounded-lg px-4 font-semibold ${name === key ? 'bg-accent text-on-accent' : 'text-navy hover:bg-paper'}`}>{text}</button>)}</div>
         {['from', 'to'].map((k) => <label key={k} className="text-sm text-muted">{label(k)}<input type="date" className="control mt-0.5" value={range[k]} onChange={(e) => setRange({ ...range, [k]: e.target.value })} /></label>)}
       </div>
       <Loaded state={state} isEmpty={(d) => !d.rows.length} empty={<Empty title="No records in this period">Choose other dates to see more.</Empty>}>

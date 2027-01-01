@@ -3,6 +3,10 @@ const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'sh
 const dateTimeFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: zone });
 export const date = (v) => (v ? dateFormat.format(new Date(v)) : 'Not yet');
 export const dateTime = (v) => (v ? dateTimeFormat.format(new Date(v)) : 'Not yet');
+const timeFormat = new Intl.DateTimeFormat('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: zone });
+const monthFormat = new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: zone });
+export const time = (v) => timeFormat.format(new Date(v));
+export const month = (v) => monthFormat.format(new Date(v));
 export const rupees = (paise) => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: paise % 100 ? 2 : 0, maximumFractionDigits: 2 }).format(paise / 100);
 export const number = (v) => new Intl.NumberFormat('en-IN').format(v ?? 0);
 export const daysLeft = (v) => Math.ceil((new Date(v) - Date.now()) / 86_400_000);

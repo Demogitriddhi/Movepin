@@ -1,6 +1,6 @@
 import { Component, lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { PageLoader } from './components/feedback.jsx';
 import { Button } from './components/ui.jsx';
 import { userAuth } from './context/AuthContext.jsx';
@@ -27,6 +27,12 @@ class ErrorBoundary extends Component {
   }
 }
 
+/** The dashboard used to live at /app. Links in saved notifications and sent emails still point there. */
+const OldDashboard = () => {
+  const { pathname, search } = useLocation();
+  return <Navigate to={pathname.replace(/^\/app/, '/dashboard') + search} replace />;
+};
+
 /** Everything that may use the owner session. Scan pages stay outside: visitors have no account. */
 const Site = () => (
   <userAuth.Provider><Routes>
@@ -36,7 +42,8 @@ const Site = () => (
       <Route path="forgot-password" element={<ForgotPassword />} /><Route path="reset-password" element={<Navigate to="/forgot-password" replace />} /><Route path="verify-email" element={<VerifyEmail />} />
       <Route path="*" element={<NotFound />} />
     </Route>
-    <Route element={<userAuth.Guard />}><Route path="app/*" element={<UserRoutes />} /></Route>
+    <Route element={<userAuth.Guard />}><Route path="dashboard/*" element={<UserRoutes />} /></Route>
+    <Route path="app/*" element={<OldDashboard />} />
   </Routes></userAuth.Provider>
 );
 

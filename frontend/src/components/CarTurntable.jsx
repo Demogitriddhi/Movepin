@@ -168,14 +168,14 @@ export function CarTurntable({ stops, active, onStop, className }) {
   const fade = `transition-opacity duration-300 ${live ? 'opacity-100' : 'opacity-0'}`;
   return (
     <svg ref={svg} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" className={className} aria-hidden="true">
-      <path data-part="bay" fill="#b2ec14" stroke="#fff" strokeWidth="7" strokeLinejoin="round" />
+      <path data-part="bay" fill="#f5bd00" stroke="#fff" strokeWidth="7" strokeLinejoin="round" />
       <g className={lights ? fade : 'opacity-0'} fill="#fff" fillOpacity=".7">{BEAMS.map((_, i) => <path key={i} data-part="beam" />)}</g>
       <path data-part="shadow" fill="#0b1626" opacity=".28" />
       {FACES.map((f, i) => <path key={i} data-part="face" fill={f.fill} />)}
-      {CARDS.map((c, i) => <g key={i}><path data-part="tile" fill="#fff" stroke="#c6ff2e" strokeWidth="3" strokeLinejoin="round" /><path data-part="code" fill="#0b1626" /></g>)}
+      {CARDS.map((c, i) => <g key={i}><path data-part="tile" fill="#fff" stroke="#ffd21f" strokeWidth="3" strokeLinejoin="round" /><path data-part="code" fill="#0b1626" /></g>)}
       <g className={fade}>
-        <g className="hidden lg:block" fill="none" strokeLinejoin="round"><path data-part="line" stroke="#c6ff2e" strokeWidth="11" /><path data-part="line" stroke="#0b1626" strokeWidth="4" /></g>
-        <g data-part="pin"><circle r="25" fill="#0b1626" stroke="#c6ff2e" strokeWidth="5" /><Icon x={-13} y={-13} size={26} color="#c6ff2e" /></g>
+        <g className="hidden lg:block" fill="none" strokeLinejoin="round"><path data-part="line" stroke="#ffd21f" strokeWidth="11" /><path data-part="line" stroke="#0b1626" strokeWidth="4" /></g>
+        <g data-part="pin"><circle r="25" fill="#0b1626" stroke="#ffd21f" strokeWidth="5" /><Icon x={-13} y={-13} size={26} color="#ffd21f" /></g>
       </g>
     </svg>
   );

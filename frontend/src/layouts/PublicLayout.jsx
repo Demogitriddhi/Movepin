@@ -1,12 +1,10 @@
 import { Outlet } from 'react-router';
 import { Logo } from '../components/brand.jsx';
 import { Button } from '../components/ui.jsx';
-import { userAuth } from '../context/AuthContext.jsx';
 import { useSite } from '../context/SiteContext.jsx';
 import { Link } from 'react-router';
 
 export function PublicLayout() {
-  const { account } = userAuth.useAuth();
   const site = useSite();
   return (
     <div className="flex min-h-dvh flex-col">
@@ -15,9 +13,7 @@ export function PublicLayout() {
           <Logo dark />
           <nav className="flex items-center gap-1 sm:gap-2">
             <Link to="/pricing" className="hidden rounded-lg px-3 py-2 font-medium text-white/85 hover:text-white sm:block">Pricing</Link>
-            {account ? <Button size="sm" variant="primary" to="/app">Dashboard</Button> : <>
-              <Link to="/login" className="rounded-lg px-3 py-2 font-medium text-white/85 hover:text-white">Log in</Link>
-              <Button size="sm" variant="primary" to="/register">Register</Button></>}
+            <Button size="sm" variant="primary" to="/register">Register</Button>
           </nav>
         </div>
       </header>

@@ -19,7 +19,7 @@ export function AdminRequests() {
   return (
     <>
       <PageHeader title="Requests and scans" />
-      <div role="tablist" className="mb-5 flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-white p-1 sm:inline-flex">{TABS.map(([key, text]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setParams({ tab: key })} className={`min-h-10 rounded-lg px-4 font-semibold whitespace-nowrap ${tab === key ? 'bg-navy text-white' : 'text-navy hover:bg-paper'}`}>{text}</button>)}</div>
+      <div role="tablist" className="mb-5 flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-white p-1 sm:inline-flex">{TABS.map(([key, text]) => <button key={key} role="tab" aria-selected={tab === key} onClick={() => setParams({ tab: key })} className={`min-h-10 rounded-lg px-4 font-semibold whitespace-nowrap ${tab === key ? 'bg-accent text-on-accent' : 'text-navy hover:bg-paper'}`}>{text}</button>)}</div>
       <View key={tab} />
     </>
   );

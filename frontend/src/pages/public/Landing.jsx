@@ -74,7 +74,7 @@ export function Landing() {
       <section className="on-dark overflow-hidden bg-navy text-white">
         <div className={`${WRAP} grid items-center gap-12 pt-8 pb-10 md:grid-cols-[1.35fr_1fr] md:pt-6 md:pb-9`}>
           <div>
-            <h1 className="text-[clamp(2.9rem,7.4vw,5.4rem)] leading-[0.95] text-white">Parked someone in? <span className="text-lime">Let them tell you.</span></h1>
+            <h1 className="text-[clamp(2.9rem,7.4vw,5.4rem)] leading-[0.95] text-white">Parked someone in? <span className="text-accent">Let them tell you.</span></h1>
             <p className="mt-6 max-w-[46ch] text-lg text-mist">A QR card for your windscreen. The person you are blocking scans it and asks you to move, without needing your phone number.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" variant="primary" to="/register">Get a card for my vehicle<ArrowRight className="size-5" /></Button>
@@ -102,13 +102,13 @@ export function Landing() {
                 <p className="mt-3 text-lg font-semibold text-navy">Blue Tata Nexon</p>
                 <p className="text-muted">Owner: Asha</p>
                 <p className="mt-4 rounded-xl bg-paper px-4 py-3">Your vehicle is blocking my parking space. Please move it.</p>
-                <div className="mt-4 rounded-xl bg-lime py-3 text-center font-semibold text-navy">Ask to move</div>
+                <div className="mt-4 rounded-xl bg-accent py-3 text-center font-semibold text-navy">Ask to move</div>
               </Screen>
             </div>
             <div className="relative z-10 mt-12 -mb-44 flex justify-center lg:my-0 lg:mt-44 lg:self-start">
               <span aria-hidden="true" className="absolute top-1/2 -left-12 hidden w-1/2 border-t-4 border-dashed border-navy lg:block" />
-              <span aria-hidden="true" className="absolute top-1/2 -right-12 hidden w-1/2 border-t-4 border-dashed border-lime lg:block" />
-              <div className="relative w-60 rounded-2xl shadow-[0_24px_60px_rgb(0_0_0/0.45)] ring-4 ring-lime"><QrCard /><span aria-hidden="true" className="scan-line" /></div>
+              <span aria-hidden="true" className="absolute top-1/2 -right-12 hidden w-1/2 border-t-4 border-dashed border-accent lg:block" />
+              <div className="relative w-60 rounded-2xl shadow-[0_24px_60px_rgb(0_0_0/0.45)] ring-4 ring-accent"><QrCard /><span aria-hidden="true" className="scan-line" /></div>
             </div>
             <div className="on-dark max-lg:-mx-4 max-lg:bg-navy max-lg:px-4 max-lg:pt-56 max-lg:pb-16 sm:max-lg:-mx-6 sm:max-lg:px-6">
               <div className="grid content-start gap-7 max-lg:mx-auto max-lg:max-w-sm">
@@ -120,7 +120,7 @@ export function Landing() {
                   <div className="flex items-center justify-between gap-3"><Plate value="MH12AB1234" size="sm" /><span className="text-sm text-muted">just now</span></div>
                   <p className="mt-4 text-lg leading-snug text-navy">Your vehicle is blocking my parking space. Please move it.</p>
                   <div className="mt-4 flex flex-wrap gap-2 font-medium">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-navy px-4 py-2 text-white"><Check className="size-4 text-lime" strokeWidth={3} />On my way</span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-navy px-4 py-2 text-white"><Check className="size-4 text-accent" strokeWidth={3} />On my way</span>
                     {['Coming in 5 minutes', 'Coming in 15 minutes', 'Already moved'].map((x) => <span key={x} className="rounded-full border border-line px-4 py-2">{x}</span>)}
                   </div>
                 </Screen>
@@ -131,7 +131,7 @@ export function Landing() {
       </section>
 
       {/* One car from above, each notice pointing at the part it is about */}
-      <section className="overflow-hidden bg-lime text-navy">
+      <section className="overflow-hidden bg-accent text-navy">
         <div className={`${WRAP} py-16 md:py-24`}>
           <div className="mx-auto max-w-3xl text-center">
             <h2 className={TITLE}>Useful even when you are parked perfectly</h2>
@@ -142,7 +142,7 @@ export function Landing() {
             <ul className="relative mt-4 grid grid-cols-2 gap-3 lg:static lg:mt-0 lg:block">
               {NOTICES.map(({ Icon, title, text, place }, i) => (
                 <li key={title} className={`rounded-2xl border-4 border-navy p-4 transition-colors duration-300 lg:absolute lg:w-[26.3%] lg:-translate-y-1/2 lg:p-5 ${i === notice ? 'bg-navy text-white' : 'bg-white text-navy'} ${place}`}>
-                  <Icon className={`size-8 ${i === notice ? 'text-lime' : ''}`} strokeWidth={1.9} aria-hidden="true" />
+                  <Icon className={`size-8 ${i === notice ? 'text-accent' : ''}`} strokeWidth={1.9} aria-hidden="true" />
                   <h3 className="mt-2 text-xl !text-current lg:text-2xl">{title}</h3>
                   <p className="mt-1">{text}</p>
                 </li>
@@ -168,21 +168,21 @@ export function Landing() {
               <path d={ROAD} stroke="#fff" strokeWidth="4" strokeDasharray="26 20" />
               {STEPS.map(([title], i) => (
                 <g key={title} transform={`translate(${144 + 288 * i} ${i % 2 ? 390 : 130})`} style={{ '--stop': i }}>
-                  <circle r="33" className="road-ring" stroke="#c6ff2e" strokeWidth="6" />
-                  <circle r="33" className="road-stop" fill="#c6ff2e" stroke="#0b1626" strokeWidth="6" />
+                  <circle r="33" className="road-ring" stroke="#ffd21f" strokeWidth="6" />
+                  <circle r="33" className="road-stop" fill="#ffd21f" stroke="#0b1626" strokeWidth="6" />
                   <text y="12" textAnchor="middle" fill="#0b1626" fontSize="35" fontWeight="700" fontFamily="Barlow Semi Condensed, sans-serif">{i + 1}</text>
                 </g>
               ))}
-              <g className="road-car"><g transform="scale(.8)"><path d="M64-20L170-44V8L64-8zM64 8L170-8V44L64 20z" fill="#fff" opacity=".16" /><Car fill="#c6ff2e" /></g></g>
+              <g className="road-car"><g transform="scale(.8)"><path d="M64-20L170-44V8L64-8zM64 8L170-8V44L64 20z" fill="#fff" opacity=".16" /><Car fill="#ffd21f" /></g></g>
             </svg>
             <span aria-hidden="true" className="absolute -top-6 -bottom-12 left-0 w-16 overflow-hidden bg-navy lg:hidden">
               <span className="mx-auto block h-full w-1 bg-[repeating-linear-gradient(#fff_0_16px,transparent_16px_30px)]" />
-              <svg viewBox="-34 -68 68 136" className="road-car-down absolute left-4 h-16 w-8"><g transform="rotate(90)"><Car fill="#c6ff2e" /></g></svg>
+              <svg viewBox="-34 -68 68 136" className="road-car-down absolute left-4 h-16 w-8"><g transform="rotate(90)"><Car fill="#ffd21f" /></g></svg>
             </span>
             <ol className="relative grid gap-12 lg:static lg:block">
               {STEPS.map(([title, text], i) => (
                 <li key={title} style={{ '--stop': i }} className={`relative min-h-16 pl-22 lg:absolute lg:min-h-0 lg:w-[20%] lg:pl-0 ${STOPS[i]}`}>
-                  <span aria-hidden="true" className="road-stop absolute top-0 left-2 grid size-12 place-items-center rounded-full bg-lime font-display text-2xl font-bold text-navy ring-4 ring-navy lg:hidden">{i + 1}</span>
+                  <span aria-hidden="true" className="road-stop absolute top-0 left-2 grid size-12 place-items-center rounded-full bg-accent font-display text-2xl font-bold text-navy ring-4 ring-navy lg:hidden">{i + 1}</span>
                   <h3 className="road-title text-2xl">{title}</h3>
                   <p className="mt-1.5 text-base text-muted">{text}</p>
                 </li>
@@ -244,12 +244,12 @@ export function Landing() {
       {/* The front of a car, with the card behind the glass */}
       <section className="on-dark overflow-hidden bg-navy-3 pt-16 text-white md:pt-24">
         <div className="mx-auto max-w-6xl px-3 sm:px-6">
-          <div className="windscreen relative border-[10px] border-b-0 border-lime px-5 pt-14 pb-16 sm:px-10 md:border-[16px] md:border-b-0 md:px-14 md:pt-16">
+          <div className="windscreen relative border-[10px] border-b-0 border-accent px-5 pt-14 pb-16 sm:px-10 md:border-[16px] md:border-b-0 md:px-14 md:pt-16">
             <div className="grid items-center gap-12 md:grid-cols-[1.35fr_1fr]">
               <div>
                 <h2 className={`${TITLE} text-white`}>Put a card on your windscreen</h2>
                 <ul className="mt-6 grid gap-3 text-lg">
-                  {INCLUDED.map((x) => <li key={x} className="flex gap-3"><Check className="mt-1 size-5 shrink-0 text-lime" strokeWidth={3} aria-hidden="true" />{x}</li>)}
+                  {INCLUDED.map((x) => <li key={x} className="flex gap-3"><Check className="mt-1 size-5 shrink-0 text-accent" strokeWidth={3} aria-hidden="true" />{x}</li>)}
                 </ul>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Button size="lg" variant="primary" to="/register">Register a vehicle<ArrowRight className="size-5" /></Button>
@@ -261,7 +261,7 @@ export function Landing() {
             <svg viewBox="0 0 1000 40" className="absolute inset-x-0 bottom-0 w-full" fill="none" stroke="#a9b8ca" strokeLinecap="round" aria-hidden="true"><path d="M120 38L430 14M560 38L870 14" strokeWidth="7" /></svg>
           </div>
         </div>
-        <div aria-hidden="true" className="mx-auto flex max-w-[76rem] items-center justify-between gap-4 rounded-t-[2rem] bg-lime px-5 py-8 sm:px-10 md:rounded-t-[3.5rem] md:py-12">
+        <div aria-hidden="true" className="mx-auto flex max-w-[76rem] items-center justify-between gap-4 rounded-t-[2rem] bg-accent px-5 py-8 sm:px-10 md:rounded-t-[3.5rem] md:py-12">
           <span className="h-10 w-16 rounded-[1.2rem_0.5rem_1.2rem_0.5rem] border-4 border-navy bg-white sm:h-14 sm:w-36" />
           <Plate value="MH12AB1234" size="md" />
           <span className="h-10 w-16 rounded-[0.5rem_1.2rem_0.5rem_1.2rem] border-4 border-navy bg-white sm:h-14 sm:w-36" />

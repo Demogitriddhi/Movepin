@@ -51,8 +51,8 @@ Scanner names, phones, IP hashes and user agents are erased after `privacy.reten
 ## 3. Frontend pages
 
 - **Public:** `/`, `/pricing`, `/register`, `/login`, `/forgot-password`, `/reset-password`, `/verify-email`, `/s/:token` (scan), `/r/:token` (request status)
-- **Owner `/app`:** overview, profile, vehicles, vehicle detail, qr-codes, subscriptions, payments, deliveries, scans, requests, settings
-- **Admin `/admin`:** login, overview, users, users/:id, vehicles, qr-codes, subscriptions, payments, courier, requests, reports, settings
+- **Owner `/dashboard`** (old `/app` links redirect)**:** overview, profile, vehicles, vehicle detail, qr-codes, subscriptions, payments, deliveries, scans, requests, settings
+- **Admin `/admin`:** login, forgot-password, overview, users, users/:id, vehicles, qr-codes, subscriptions, payments, courier, requests, reports, settings
 
 ## 4. API (`/api/v1`)
 
@@ -67,7 +67,7 @@ Scanner names, phones, IP hashes and user agents are erased after `privacy.reten
 | notifications, scans, dashboard | feeds and overview |
 | courier-orders | list, detail, create |
 | public | config, plans, qr/:token, qr/:token/requests, qr/:token/call, requests/:token, cancel |
-| admin | auth (login, logout, me, change-password), overview, users, vehicles, qr-codes, plans, subscriptions, payments, courier-orders, contact-requests, scans, notifications, activity, reports, settings |
+| admin | auth (login, logout, me, change-password, forgot-password (resend-otp, verify-otp), reset-password), overview, users, vehicles, qr-codes, plans, subscriptions, payments, courier-orders, contact-requests, scans, notifications, activity, reports, settings |
 
 ## 5. Authentication and authorization
 

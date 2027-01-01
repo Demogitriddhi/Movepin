@@ -39,7 +39,7 @@ export function RequestStatus() {
           {steps.map(([text, at], i) => (
             <li key={text} className="relative flex gap-3.5 pb-5 last:pb-0">
               {i < 3 && <span aria-hidden="true" className={`absolute top-6 left-[11px] h-full w-0.5 ${steps[i + 1][1] ? 'bg-navy' : 'bg-line'}`} />}
-              <span className={`relative grid size-6 shrink-0 place-items-center rounded-full ${at ? 'bg-navy text-lime' : 'border-2 border-line bg-white'}`}>{at && <Check className="size-3.5" strokeWidth={3} />}</span>
+              <span className={`relative grid size-6 shrink-0 place-items-center rounded-full ${at ? 'bg-navy text-accent' : 'border-2 border-line bg-white'}`}>{at && <Check className="size-3.5" strokeWidth={3} />}</span>
               <span className={at ? 'font-semibold text-navy' : 'text-muted'}>{text}{at && <span className="block text-sm font-normal text-muted">{dateTime(at)}</span>}</span>
             </li>
           ))}

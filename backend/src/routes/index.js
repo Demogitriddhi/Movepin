@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { COURIER_STATUSES, PAYMENT_STATUSES, QR_STATUSES, REQUEST_STATUSES, SUBSCRIPTION_STATUSES } from '../config/constants.js';
 import * as admin from '../controllers/adminController.js';
+import * as adminPassword from '../controllers/adminPasswordController.js';
 import * as auth from '../controllers/authController.js';
 import * as owner from '../controllers/ownerController.js';
 import * as pub from '../controllers/publicController.js';
@@ -55,6 +56,10 @@ api.post('/auth/change-password', limit.tokenLimit, requireUser, body(s.changePa
 // ── Admin (separate accounts, cookie and permissions) ──
 const a = Router();
 a.post('/auth/login', ...limit.loginLimit, body(s.adminLogin), admin.login);
+a.post('/auth/forgot-password', limit.otpSendLimit, body(s.otpEmail), adminPassword.forgotPassword);
+a.post('/auth/forgot-password/resend-otp', limit.otpSendLimit, body(s.otpEmail), adminPassword.forgotPassword);
+a.post('/auth/forgot-password/verify-otp', limit.otpVerifyLimit, body(s.otpCheck), adminPassword.verifyResetOtp);
+a.post('/auth/reset-password', limit.tokenLimit, body(s.reset), adminPassword.resetPassword);
 a.use(requireAdmin);
 a.post('/auth/logout', admin.logout);
 a.get('/auth/me', admin.me);

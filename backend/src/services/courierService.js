@@ -73,7 +73,7 @@ export async function updateCourierOrder(id, changes, actor) {
     if (next && TITLES[next]) {
       const user = await one('SELECT * FROM users WHERE id = ?', [order.user_id], db);
       const tracking = merged.tracking_number ? ` ${merged.courier_partner} tracking number: ${merged.tracking_number}.` : '';
-      await notify(db, user, { type: 'courier', title: TITLES[next], body: `Status: ${next.replace('_', ' ')}.${tracking}`, link: '/app/deliveries', channels: next === 'in_transit' ? ['in_app'] : ['in_app', 'email', 'sms', 'whatsapp'] });
+      await notify(db, user, { type: 'courier', title: TITLES[next], body: `Status: ${next.replace('_', ' ')}.${tracking}`, link: '/dashboard/deliveries', channels: next === 'in_transit' ? ['in_app'] : ['in_app', 'email', 'sms', 'whatsapp'] });
     }
     await record({ ...actor, action: 'courier.updated', entityType: 'courier', entityId: id, metadata: { from: order.status, to: merged.status } }, db);
     return one('SELECT * FROM courier_orders WHERE id = ?', [id], db);

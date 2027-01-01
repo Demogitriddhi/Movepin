@@ -17,7 +17,7 @@ const Kerbside = () => (
     <rect x="36" y="8" width="100" height="100" rx="16" fill="#1c4fa3" /><rect x="42" y="14" width="88" height="88" rx="11" stroke="#fff" strokeWidth="3" />
     <path d="M71 86V31h19a16.5 16.5 0 0 1 0 33H71" stroke="#fff" strokeWidth="11" />
     <path d="M180 208V96M400 208V96" stroke="#a9b8ca" strokeWidth="4" />
-    <g transform="translate(290 146) scale(1.15)"><Car fill="#c6ff2e"><path d="M59-25h4q3 0 3 6t-3 6h-4zM59 13h4q3 0 3 6t-3 6h-4z" fill="#ffc24a" /></Car></g>
+    <g transform="translate(290 146) scale(1.15)"><Car fill="#ffd21f"><path d="M59-25h4q3 0 3 6t-3 6h-4zM59 13h4q3 0 3 6t-3 6h-4z" fill="#ffc24a" /></Car></g>
   </svg>
 );
 
@@ -37,7 +37,7 @@ function Ticket({ plan: p, flat, account }) {
         <span aria-hidden="true" className={`${notch} -top-[13px] -left-[13px] [clip-path:inset(0_0_0_50%)] ${flat ? 'md:[clip-path:inset(50%_0_0_0)]' : ''}`} />
         <span aria-hidden="true" className={`${notch} -top-[13px] -right-[13px] [clip-path:inset(0_50%_0_0)] ${flat ? 'md:top-auto md:right-auto md:-bottom-[13px] md:-left-[13px] md:[clip-path:inset(0_0_50%_0)]' : ''}`} />
         <ul className="space-y-3.5 text-base">{INCLUDED.map((x) => <li key={x} className="flex gap-3"><Check className="mt-0.5 size-5 shrink-0 text-good" strokeWidth={2.5} aria-hidden="true" />{x}</li>)}</ul>
-        <div className="mt-auto pt-8"><Button className="w-full" size="lg" variant="primary" to={account ? '/app/vehicles' : '/register'}>{account ? 'Choose a vehicle' : 'Create an account'}</Button></div>
+        <div className="mt-auto pt-8"><Button className="w-full" size="lg" variant="primary" to={account ? '/dashboard/vehicles' : '/register'}>{account ? 'Choose a vehicle' : 'Create an account'}</Button></div>
       </div>
     </article>
   );

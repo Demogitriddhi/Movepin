@@ -34,7 +34,7 @@ async function alertOwner(db, sub, title, body, key) {
   const user = await one('SELECT * FROM users WHERE id = ?', [sub.user_id], db);
   const vehicle = await one('SELECT registration_number, deleted_at FROM vehicles WHERE id = ?', [sub.vehicle_id], db);
   if (vehicle.deleted_at) return;
-  await notify(db, user, { type: 'subscription', title: `${title}: ${vehicle.registration_number}`, body, link: `/app/vehicles/${sub.vehicle_id}`, channels: ['in_app', 'email', 'sms', 'whatsapp'], dedupe: `sub:${sub.id}:${sub.expires_at.getTime()}:${key}` });
+  await notify(db, user, { type: 'subscription', title: `${title}: ${vehicle.registration_number}`, body, link: `/dashboard/vehicles/${sub.vehicle_id}`, channels: ['in_app', 'email', 'sms', 'whatsapp'], dedupe: `sub:${sub.id}:${sub.expires_at.getTime()}:${key}` });
 }
 
 /** Admin extension without a payment. Only for vehicles whose first payment was confirmed. */

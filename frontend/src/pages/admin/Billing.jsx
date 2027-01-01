@@ -22,7 +22,7 @@ export function AdminSubscriptions() {
   return (
     <>
       <PageHeader title="Subscriptions" />
-      <div role="tablist" className="mb-5 inline-flex gap-1 rounded-xl border border-line bg-white p-1">{[['', 'Subscriptions'], ['plans', 'Plans and prices']].map(([key, text]) => <button key={key} role="tab" aria-selected={plans === Boolean(key)} onClick={() => setParams(key ? { tab: key } : {})} className={`min-h-10 rounded-lg px-4 font-semibold ${plans === Boolean(key) ? 'bg-navy text-white' : 'text-navy hover:bg-paper'}`}>{text}</button>)}</div>
+      <div role="tablist" className="mb-5 inline-flex gap-1 rounded-xl border border-line bg-white p-1">{[['', 'Subscriptions'], ['plans', 'Plans and prices']].map(([key, text]) => <button key={key} role="tab" aria-selected={plans === Boolean(key)} onClick={() => setParams(key ? { tab: key } : {})} className={`min-h-10 rounded-lg px-4 font-semibold ${plans === Boolean(key) ? 'bg-accent text-on-accent' : 'text-navy hover:bg-paper'}`}>{text}</button>)}</div>
       {plans ? <Plans /> : <SubscriptionList />}
     </>
   );
