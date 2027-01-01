@@ -25,3 +25,11 @@ export const sendPasswordResetOtpEmail = (to, code) => sendMail({
   body: 'We received a request to reset your password. Enter this OTP to choose a new one.',
   note: `${EXPIRY}\n\nIf you did not ask for this, you can ignore this email. Your password stays the same.`,
 });
+
+export const sendAdminPasswordResetOtpEmail = (to, code) => sendMail({
+  to,
+  code,
+  subject: 'Reset your staff password',
+  body: 'We received a request to reset the password of your staff account. Enter this OTP to choose a new one.',
+  note: `${EXPIRY}\n\nIf you did not ask for this, you can ignore this email. Your password stays the same.`,
+});

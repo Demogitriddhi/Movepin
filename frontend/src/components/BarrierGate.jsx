@@ -8,8 +8,8 @@ export function BarrierGate({ steps, go, className = '' }) {
       <path d="M0 201H460" stroke="#0b1626" strokeWidth="3" />
       <g className="transition-transform duration-1000 ease-in" style={{ transform: `translateX(${go ? 480 : 0}px)` }}>
         <path d="M60 118L88 74q5-8 15-8h50q9 0 15 7l30 41z" fill="#0b1626" />
-        <path d="M14 176v-34q0-22 22-25l24-3h138l28 7q18 5 18 24v23q0 8-8 8H22q-8 0-8-8z" fill="#c6ff2e" />
-        <path d="M60 118L88 74q5-8 15-8h50q9 0 15 7l30 41" stroke="#c6ff2e" strokeWidth="9" strokeLinejoin="round" /><path d="M126 68v48" stroke="#c6ff2e" strokeWidth="8" />
+        <path d="M14 176v-34q0-22 22-25l24-3h138l28 7q18 5 18 24v23q0 8-8 8H22q-8 0-8-8z" fill="#ffd21f" />
+        <path d="M60 118L88 74q5-8 15-8h50q9 0 15 7l30 41" stroke="#ffd21f" strokeWidth="9" strokeLinejoin="round" /><path d="M126 68v48" stroke="#ffd21f" strokeWidth="8" />
         <path d="M126 118v54M70 134h16M138 134h16" stroke="#0b1626" strokeWidth="3" strokeLinecap="round" opacity=".45" />
         <rect x="232" y="136" width="12" height="15" rx="4" fill="#ffc24a" /><rect x="14" y="136" width="8" height="15" rx="3" fill="#d0261c" />
         <Wheel x={62} /><Wheel x={198} />

@@ -12,9 +12,9 @@ export function KeyCutting({ cuts, go, className = '' }) {
         {NOTCHES.map(([x, depth], i) => (
           <path key={x} d={`M${x - 12} 105L${x} ${105 - depth}L${x + 12} 105Z`} fill="var(--color-paper)" className="transition-transform duration-500 ease-out" style={{ transform: `scaleY(${i < cuts ? 1 : 0})`, transformOrigin: `${x}px 105px` }} />
         ))}
-        <rect x="46" y="34" width="136" height="108" rx="34" fill="#c6ff2e" />
+        <rect x="46" y="34" width="136" height="108" rx="34" fill="#ffd21f" />
         <circle cx="72" cy="88" r="11" fill="var(--color-paper)" />
-        <path d="M112 90V78a13 13 0 0 1 26 0v12" stroke="#0b1626" strokeWidth="7" /><rect x="103" y="88" width="44" height="32" rx="7" fill="#0b1626" /><circle cx="125" cy="104" r="5" fill="#c6ff2e" />
+        <path d="M112 90V78a13 13 0 0 1 26 0v12" stroke="#0b1626" strokeWidth="7" /><rect x="103" y="88" width="44" height="32" rx="7" fill="#0b1626" /><circle cx="125" cy="104" r="5" fill="#ffd21f" />
       </g>
       <rect x="388" y="30" width="72" height="116" rx="14" fill="#1c4fa3" /><rect x="376" y="58" width="22" height="60" rx="6" fill="#14243a" />
     </svg>

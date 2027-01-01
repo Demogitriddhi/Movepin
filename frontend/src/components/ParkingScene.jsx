@@ -1,4 +1,4 @@
-/** Decorative car park seen from above. The lime car blocks a bay, gets a message, then parks properly. Loops. */
+/** Decorative car park seen from above. The yellow car blocks a bay, gets a message, then parks properly. Loops. */
 const CENTRE = 1100;
 const BAY = 110;
 const BAYS = Array.from({ length: 21 }, (_, i) => i - 10);
@@ -40,11 +40,11 @@ export function ParkingScene() {
         </g>
       ))}
       <g className="scene-car">
-        <Car fill="#c6ff2e"><g fill="#fff"><rect x="9" y="4" width="11" height="11" rx="1.5" /><path d="M11 6h3v3h-3zM15 6h3v3h-3zM11 10h3v3h-3zM16 11h2v2h-2z" fill="#0b1626" /></g></Car>
+        <Car fill="#ffd21f"><g fill="#fff"><rect x="9" y="4" width="11" height="11" rx="1.5" /><path d="M11 6h3v3h-3zM15 6h3v3h-3zM11 10h3v3h-3zM16 11h2v2h-2z" fill="#0b1626" /></g></Car>
       </g>
       <g fontFamily="Barlow, sans-serif" fontSize="21" fontWeight="600" fill="#0b1626">
         <g className="scene-ask"><path d="M922 268h166a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H922a12 12 0 0 1-12-12v-24a12 12 0 0 1 12-12z" fill="#fff" /><path d="M966 269l13-14 13 14z" fill="#fff" /><text x="1005" y="299" textAnchor="middle">Please move it</text></g>
-        <g className="scene-reply"><rect x="1114" y="268" width="146" height="48" rx="12" fill="#c6ff2e" /><text x="1187" y="299" textAnchor="middle">On my way</text></g>
+        <g className="scene-reply"><rect x="1114" y="268" width="146" height="48" rx="12" fill="#ffd21f" /><text x="1187" y="299" textAnchor="middle">On my way</text></g>
       </g>
     </svg>
   );

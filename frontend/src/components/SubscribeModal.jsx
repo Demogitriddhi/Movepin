@@ -7,6 +7,7 @@ import { pay } from '../lib/checkout.js';
 import { date, plate, rupees, term } from '../lib/format.js';
 import { PriceBreakdown } from './PriceBreakdown.jsx';
 import { Empty, FormMessage, Loaded, Notice } from './feedback.jsx';
+import { subscriptionsChanged } from './QrCounter.jsx';
 import { Button, Modal } from './ui.jsx';
 
 export function SubscribeModal({ vehicle, onClose, onPaid }) {
@@ -27,10 +28,10 @@ export function SubscribeModal({ vehicle, onClose, onPaid }) {
     try {
       const payment = await pay({ vehicleId: vehicle.vehicle_id ?? vehicle.id, planId, brand: site.brand_name,
         onOpen: () => flushSync(() => setAtRazorpay(true)), onClose: () => setAtRazorpay(false) });
-      if (payment.status === 'paid') { setResult(payment); onPaid(); }
+      if (payment.status === 'paid') { setResult(payment); onPaid(); subscriptionsChanged(); }
       else if (payment.dismissed) setError(payment.status === 'failed' ? payment.error_description ?? 'The payment failed. You can try again.' : 'Payment cancelled. Nothing was activated. If money did leave your account, it will be confirmed automatically.');
       else if (payment.status === 'failed') setError(payment.error_description ?? 'The payment failed. You can try again.');
-      else { setResult(payment); onPaid(); }
+      else { setResult(payment); onPaid(); subscriptionsChanged(); }
     } catch (e) { setError(e.message); } finally { setBusy(false); setAtRazorpay(false); }
   };
 

@@ -14,10 +14,14 @@
   --color-ink: #17202c;
   --color-muted: #55657a;
   --color-mist: #a9b8ca;
-  --color-lime: #c6ff2e;
-  --color-lime-deep: #b2ec14;
-  --color-paper: #f3f5f8;
-  --color-line: #dbe1e9;
+  /* accent: buttons and selected items, with on-accent for text on top of it. tint: soft panels. strong: small highlights. */
+  --color-accent: #ffd21f;
+  --color-accent-deep: #f5bd00;
+  --color-on-accent: #0b1626;
+  --color-tint: #fff1b8;
+  --color-strong: #765200;
+  --color-paper: #fdfaf0;
+  --color-line: #ebe5d2;
   --color-good: #16704a;
   --color-good-bg: #e0f4ea;
   --color-warn: #875300;
@@ -34,12 +38,12 @@
   button, [role='button'], summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 3px solid var(--color-navy); outline-offset: 2px; }
-  .on-dark :focus-visible { outline-color: var(--color-lime); }
+  .on-dark :focus-visible { outline-color: var(--color-accent); }
 }
 
 @layer components {
   /* Kerb stripes: the painted no-parking marking, used wherever the brand needs an edge. */
-  .kerb { background: repeating-linear-gradient(-45deg, var(--color-lime) 0 12px, var(--color-navy) 12px 24px); }
+  .kerb { background: repeating-linear-gradient(-45deg, var(--color-accent) 0 12px, var(--color-navy) 12px 24px); }
   .control { @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink transition-colors placeholder:text-[#7b8a9d] hover:border-mist focus:border-navy focus:outline-2 focus:outline-offset-0 focus:outline-navy disabled:bg-paper disabled:text-muted aria-invalid:border-bad; }
 }
 
@@ -95,17 +99,29 @@
 @keyframes road-hop { 45% { transform: translateY(-7px); } }
 
 /* Home page: the beam reading the card. */
-.scan-line { position: absolute; inset-inline: 12%; top: 58%; height: 4px; border-radius: 2px; background: var(--color-lime); box-shadow: 0 0 14px 3px rgb(198 255 46 / 0.75); animation: scan-line 3.2s ease-in-out infinite alternate; }
+.scan-line { position: absolute; inset-inline: 12%; top: 58%; height: 4px; border-radius: 2px; background: var(--color-accent); box-shadow: 0 0 14px 3px rgb(255 210 31 / 0.75); animation: scan-line 3.2s ease-in-out infinite alternate; }
 @keyframes scan-line { from { top: 38%; } to { top: 79%; } }
 
-/* Home page parking ticket: a lime stub, a dashed tear line and a notch at each end of it. */
+/* Home page parking ticket: a yellow stub, a dashed tear line and a notch at each end of it. */
 .ticket {
-  background: repeating-linear-gradient(var(--color-navy) 0 6px, transparent 6px 12px) 71px 0 / 2px 100% no-repeat, linear-gradient(90deg, var(--color-lime) 72px, #fff 72px);
+  background: repeating-linear-gradient(var(--color-navy) 0 6px, transparent 6px 12px) 71px 0 / 2px 100% no-repeat, linear-gradient(90deg, var(--color-accent) 72px, #fff 72px);
   mask: radial-gradient(circle at 72px 0, transparent 10px, #000 10.5px), radial-gradient(circle at 72px 100%, transparent 10px, #000 10.5px);
   mask-composite: intersect;
 }
 /* Home page car front. */
 .windscreen { border-radius: 50% 50% 1.75rem 1.75rem / 3.5rem 3.5rem 1.75rem 1.75rem; background: linear-gradient(115deg, transparent 0 58%, rgb(255 255 255 / 0.05) 58% 70%, transparent 70% 74%, rgb(255 255 255 / 0.05) 74% 78%, transparent 78%), var(--color-navy-2); }
+
+/* Owner dashboard: an empty parking bay, shown for a vehicle without a photo. */
+.bay { background: linear-gradient(90deg, transparent 12%, #fff 12% 13.5%, transparent 13.5% 86.5%, #fff 86.5% 88%, transparent 88%), var(--color-line); }
+/* Owner dashboard QR pass: notched where the code tears off. */
+.pass { --tear: 13rem; border-radius: 1.5rem; background: #fff; }
+@media (min-width: 640px) {
+  .pass {
+    background: repeating-linear-gradient(var(--color-mist) 0 6px, transparent 6px 12px) var(--tear) 0 / 2px 100% no-repeat, #fff;
+    mask: radial-gradient(circle at calc(var(--tear) + 1px) 0, transparent 11px, #000 11.5px), radial-gradient(circle at calc(var(--tear) + 1px) 100%, transparent 11px, #000 11.5px);
+    mask-composite: intersect;
+  }
+}
 
 @media (max-width: 640px) { .control { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

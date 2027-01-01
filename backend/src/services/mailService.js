@@ -26,10 +26,10 @@ export async function sendMail({ to, subject, heading, body, code, note, actionL
   const brand = (await getSettings())['website.brand_name'];
   const html = `<!doctype html><body style="margin:0;background:#eef1f5;padding:24px;font-family:Arial,sans-serif;color:#0b1626">
 <table role="presentation" width="100%" style="max-width:520px;margin:auto;background:#fff;border-radius:14px;overflow:hidden" cellspacing="0">
-<tr><td style="background:#0b1626;color:#c6ff2e;padding:18px 28px;font-size:18px;font-weight:bold">${escapeHtml(brand)}</td></tr>
+<tr><td style="background:#0b1626;color:#ffd21f;padding:18px 28px;font-size:18px;font-weight:bold">${escapeHtml(brand)}</td></tr>
 <tr><td style="padding:28px"><h1 style="font-size:20px;margin:0 0 12px">${escapeHtml(heading ?? subject)}</h1>
 <p style="font-size:15px;line-height:1.55;white-space:pre-line;margin:0 0 20px">${escapeHtml(body)}</p>
-${code ? `<p style="margin:0 0 20px;padding:16px;background:#eef1f5;border-radius:9px;text-align:center;font-size:32px;font-weight:bold;letter-spacing:8px">${escapeHtml(code)}</p>` : ''}${note ? `<p style="font-size:13px;line-height:1.55;white-space:pre-line;margin:0;color:#55657a">${escapeHtml(note)}</p>` : ''}${actionUrl ? `<a href="${escapeHtml(actionUrl)}" style="display:inline-block;background:#c6ff2e;color:#0b1626;font-weight:bold;padding:12px 20px;border-radius:9px;text-decoration:none">${escapeHtml(actionLabel)}</a>` : ''}
+${code ? `<p style="margin:0 0 20px;padding:16px;background:#eef1f5;border-radius:9px;text-align:center;font-size:32px;font-weight:bold;letter-spacing:8px">${escapeHtml(code)}</p>` : ''}${note ? `<p style="font-size:13px;line-height:1.55;white-space:pre-line;margin:0;color:#55657a">${escapeHtml(note)}</p>` : ''}${actionUrl ? `<a href="${escapeHtml(actionUrl)}" style="display:inline-block;background:#ffd21f;color:#0b1626;font-weight:bold;padding:12px 20px;border-radius:9px;text-decoration:none">${escapeHtml(actionLabel)}</a>` : ''}
 </td></tr></table></body>`;
   const message = { from: env.SMTP_FROM_EMAIL ? { name: brand, address: env.SMTP_FROM_EMAIL } : env.MAIL_FROM, to, subject, html, text: `${body}${code ? `\n\nOTP: ${code}` : ''}${note ? `\n\n${note}` : ''}${actionUrl ? `\n\n${actionLabel}: ${actionUrl}` : ''}` };
   if (transport) return (await transport.sendMail(message)).messageId;

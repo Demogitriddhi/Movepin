@@ -54,5 +54,5 @@ function createAuth({ kind, base, loginPath, homePath }) {
   return { useAuth, Provider, Guard, GuestOnly };
 }
 
-export const userAuth = createAuth({ kind: 'user', base: '/auth', loginPath: '/login', homePath: '/app' });
+export const userAuth = createAuth({ kind: 'user', base: '/auth', loginPath: '/login', homePath: '/dashboard' });
 export const adminAuth = createAuth({ kind: 'admin', base: '/admin/auth', loginPath: '/admin/login', homePath: '/admin' });

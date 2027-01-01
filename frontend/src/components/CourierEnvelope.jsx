@@ -15,7 +15,7 @@ export function CourierEnvelope({ values, className = '' }) {
         <div className="p-5 pb-6">
           <div className="flex items-start justify-between gap-4">
             <p className="font-display text-lg font-bold text-navy">To</p>
-            <svg viewBox="0 0 48 56" className="w-11 shrink-0"><rect x="2" y="2" width="44" height="52" fill="#c6ff2e" stroke="#0b1626" strokeWidth="3" strokeDasharray="4 3" /><path d="M17 42V15h8a8.5 8.5 0 0 1 0 17h-8" fill="none" stroke="#0b1626" strokeWidth="6" /></svg>
+            <svg viewBox="0 0 48 56" className="w-11 shrink-0"><rect x="2" y="2" width="44" height="52" fill="#ffd21f" stroke="#0b1626" strokeWidth="3" strokeDasharray="4 3" /><path d="M17 42V15h8a8.5 8.5 0 0 1 0 17h-8" fill="none" stroke="#0b1626" strokeWidth="6" /></svg>
           </div>
           <div className="-mt-4 min-h-24 max-w-[78%] text-base">
             {name ? <p className="truncate font-semibold text-navy">{name}</p> : <Blank className="mt-2 w-32" />}

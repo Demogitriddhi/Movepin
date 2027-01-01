@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { label as labelOf, plate } from '../lib/format.js';
 
 const VARIANTS = {
-  primary: 'bg-lime text-navy hover:bg-lime-deep',
+  primary: 'bg-accent text-navy hover:bg-accent-deep',
   dark: 'bg-navy text-white hover:bg-navy-3',
   outline: 'border border-line bg-white text-navy hover:border-navy',
   ghost: 'text-navy hover:bg-navy/6',
@@ -64,7 +64,7 @@ export function Switch({ checked, onChange, label, hint, disabled }) {
       <span className="relative mt-0.5 shrink-0">
         <input type="checkbox" role="switch" className="peer sr-only" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
         <span className="block h-7 w-12 rounded-full bg-mist transition-colors peer-checked:bg-navy peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-navy" />
-        <span className="absolute top-1 left-1 size-5 rounded-full bg-white transition-transform peer-checked:translate-x-5 peer-checked:bg-lime" />
+        <span className="absolute top-1 left-1 size-5 rounded-full bg-white transition-transform peer-checked:translate-x-5 peer-checked:bg-accent" />
       </span>
     </label>
   );

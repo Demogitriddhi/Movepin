@@ -99,6 +99,7 @@ export function Register() {
         <FormMessage>{form.message}</FormMessage>
         <fieldset className={SECTION}><legend className={LEGEND}>About you</legend>
           <div className="clear-both space-y-5">
+          <p className="-mt-3 text-muted">Already have an account? <Link className={link} to="/login">Log in</Link></p>
           <div className="grid gap-5 sm:grid-cols-2">
             <Input label="Full name" autoComplete="name" maxLength={120} {...form.field('full_name')} />
             <Input label="Email" type="email" autoComplete="email" maxLength={190} {...form.field('email')} />
@@ -240,7 +241,7 @@ export function VerifyEmail() {
   if (!result) return <PageLoader />;
   return (
     <AuthPanel title="Confirm your email">
-      <div className="space-y-5">{result.ok ? <Notice tone="good">{result.message}</Notice> : <FormMessage>{result.message}</FormMessage>}<Button className="w-full" to={account ? '/app' : '/login'}>{account ? 'Go to dashboard' : 'Log in'}</Button></div>
+      <div className="space-y-5">{result.ok ? <Notice tone="good">{result.message}</Notice> : <FormMessage>{result.message}</FormMessage>}<Button className="w-full" to={account ? '/dashboard' : '/login'}>{account ? 'Go to dashboard' : 'Log in'}</Button></div>
     </AuthPanel>
   );
 }

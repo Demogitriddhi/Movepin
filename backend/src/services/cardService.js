@@ -13,7 +13,7 @@ const FONTS = {
 const mm = (value) => (value * 72) / 25.4;
 const CARD = { width: mm(95), height: mm(138) };
 const NAVY = '#0B1626';
-const LIME = '#C6FF2E';
+const YELLOW = '#ffd21f';
 
 /** Draws the QR as vector squares, so it stays sharp at any print size. */
 function drawQr(doc, qr, x, y, size) {
@@ -38,14 +38,14 @@ function drawCard(doc, qr, brand, bleed) {
 
   // Kerb stripes: the parking marking that runs through the whole identity.
   const bandTop = H - mm(9);
-  doc.save().rect(-bleed, bandTop, W + bleed * 2, mm(9) + bleed).clip().rect(-bleed, bandTop, W + bleed * 2, mm(9) + bleed).fill(LIME);
+  doc.save().rect(-bleed, bandTop, W + bleed * 2, mm(9) + bleed).clip().rect(-bleed, bandTop, W + bleed * 2, mm(9) + bleed).fill(YELLOW);
   for (let x = -mm(20); x < W + mm(20); x += mm(9)) {
     doc.polygon([x, H + bleed], [x + mm(4.5), H + bleed], [x + mm(4.5) + mm(9) + bleed, bandTop], [x + mm(9) + bleed, bandTop]);
   }
   doc.fill(NAVY).restore();
 
   const pad = mm(8);
-  doc.font('label').fontSize(11).fillColor(LIME).text(brand, pad, mm(7), { lineBreak: false });
+  doc.font('label').fontSize(11).fillColor(YELLOW).text(brand, pad, mm(7), { lineBreak: false });
   doc.font('display').fontSize(31).fillColor('#FFFFFF').text('Am I in your way?', pad, mm(12.5), { lineBreak: false });
   doc.font('text').fontSize(10.5).fillColor('#C9D3E0').text('Scan to send me a message. You do not need an app or an account.', pad, mm(26), { width: W - pad * 2, lineGap: 1 });
 
@@ -58,7 +58,7 @@ function drawCard(doc, qr, brand, bleed) {
   const y = py + panel + mm(4.5);
   doc.font('label').fontSize(9.5).fillColor('#FFFFFF').text('Point your phone camera at the code and tap the link.', pad, y, { width: W - pad * 2, align: 'center' });
   doc.font('label').fontSize(8).fillColor('#93A4BA').text('VEHICLE REFERENCE', pad, y + mm(6.6), { width: W - pad * 2, align: 'center', characterSpacing: 0.6 });
-  doc.font('display').fontSize(13).fillColor(LIME).text(qr.reference, pad, y + mm(10), { width: W - pad * 2, align: 'center', characterSpacing: 1 });
+  doc.font('display').fontSize(13).fillColor(YELLOW).text(qr.reference, pad, y + mm(10), { width: W - pad * 2, align: 'center', characterSpacing: 1 });
   doc.restore();
 }
 

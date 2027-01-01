@@ -15,12 +15,12 @@ export function ToastProvider({ children }) {
   return (
     <Toasts.Provider value={toast}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-[70] flex flex-col items-center gap-2 sm:left-auto sm:items-end">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-[70] max-lg:[body:has([data-tabbar])_&]:bottom-20 flex flex-col items-center gap-2 sm:left-auto sm:items-end">
         {items.map((t) => (
-          <div key={t.id} role={t.tone === 'bad' ? 'alert' : 'status'} className="on-dark pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl bg-navy px-4 py-3 text-white shadow-xl">
-            {t.tone === 'bad' ? <CircleAlert className="mt-0.5 size-5 shrink-0 text-[#ff9b93]" /> : <CircleCheck className="mt-0.5 size-5 shrink-0 text-lime" />}
+          <div key={t.id} role={t.tone === 'bad' ? 'alert' : 'status'} className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl bg-tint px-4 py-3 text-navy ring-1 ring-accent shadow-xl">
+            {t.tone === 'bad' ? <CircleAlert className="mt-0.5 size-5 shrink-0 text-bad" /> : <CircleCheck className="mt-0.5 size-5 shrink-0 text-good" />}
             <p className="grow">{t.message}</p>
-            <button onClick={() => remove(t.id)} aria-label="Dismiss" className="-m-1 p-1 text-mist hover:text-white"><X className="size-4" /></button>
+            <button onClick={() => remove(t.id)} aria-label="Dismiss" className="-m-1 p-1 text-muted hover:text-navy"><X className="size-4" /></button>
           </div>
         ))}
       </div>

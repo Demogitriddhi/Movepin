@@ -65,7 +65,7 @@ export async function viewScan(token, req) {
     await query('INSERT INTO scan_logs (qr_code_id, user_id, vehicle_id, result, ip_hash, device) VALUES (?,?,?,?,?,?)', [row.qr_id, row.user_id, row.vehicle_id, shown ? 'shown' : 'unavailable', ipHash, device(req.get('user-agent'))]);
     await query('UPDATE qr_codes SET scan_count = scan_count + 1, last_scanned_at = UTC_TIMESTAMP() WHERE id = ?', [row.qr_id]);
     if (shown && (await getSettings())['notifications.scan_alerts']) {
-      await notify(undefined, { id: row.user_id }, { type: 'scan', title: `${row.registration_number} was scanned`, body: 'Someone opened the page for this vehicle.', link: '/app/scans', channels: ['in_app'] });
+      await notify(undefined, { id: row.user_id }, { type: 'scan', title: `${row.registration_number} was scanned`, body: 'Someone opened the page for this vehicle.', link: '/dashboard/scans', channels: ['in_app'] });
     }
   }
   if (refused) throw refused;
@@ -111,7 +111,7 @@ export async function createRequest(token, input, req) {
       requestId: insertId,
       title: { move_vehicle: `Please move ${row.registration_number}`, message: `New message about ${row.registration_number}`, callback: `Call back about ${row.registration_number}` }[input.request_type],
       body: `${input.message}${from ? `\nFrom: ${from}` : ''}`,
-      link: `/app/requests?open=${insertId}`,
+      link: `/dashboard/requests?open=${insertId}`,
       channels: ['in_app', 'whatsapp', 'sms', 'email'],
     });
     await record({ actorType: 'public', action: 'request.created', entityType: 'contact_request', entityId: insertId, metadata: { type: input.request_type } }, db);

@@ -5,6 +5,7 @@ import { DashboardLayout } from '../layouts/DashboardLayout.jsx';
 import { label } from '../lib/format.js';
 import { AdminPayments, AdminSubscriptions } from '../pages/admin/Billing.jsx';
 import { AdminCourier } from '../pages/admin/Courier.jsx';
+import { AdminForgotPassword } from '../pages/admin/ForgotPassword.jsx';
 import { AdminLogin } from '../pages/admin/Login.jsx';
 import { AdminOverview } from '../pages/admin/Overview.jsx';
 import { AdminUser, AdminUsers, AdminVehicles } from '../pages/admin/People.jsx';
@@ -35,7 +36,7 @@ function Shell() {
 export default function AdminRoutes() {
   return (
     <adminAuth.Provider><Routes>
-      <Route element={<adminAuth.GuestOnly />}><Route path="login" element={<AdminLogin />} /></Route>
+      <Route element={<adminAuth.GuestOnly />}><Route path="login" element={<AdminLogin />} /><Route path="forgot-password" element={<AdminForgotPassword />} /></Route>
       <Route element={<adminAuth.Guard />}><Route element={<Shell />}>
         {MODULES.map(([path, , , , Page]) => (path ? <Route key={path} path={path} element={<Page />} /> : <Route key="index" index element={<Page />} />))}
         <Route path="users/:id" element={<AdminUser />} /><Route path="*" element={<NotFound />} />
